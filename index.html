@@ -37,7 +37,7 @@ input,textarea{font:inherit;color:inherit}
 
 <style>
 #conn{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 12px;border-radius:99px;max-width:92vw;text-align:center;opacity:.92}
-.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:70;background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .3s;max-width:92vw;text-align:center}
+.toast{pointer-events:none;position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:70;background:var(--ink);color:var(--bg);font-weight:600;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .3s;max-width:92vw;text-align:center}
 .toast.on{transform:translate(-50%,0)}.toast.ok{background:var(--green);color:#fff}.toast.bad{background:var(--red);color:#fff}
 </style>
 <div id="conn" class="hide"></div>
@@ -418,6 +418,32 @@ input,textarea{font:inherit;color:inherit}
 .pick.on i{background:var(--acc);border-color:var(--acc)}
 .pick span{flex:1}.pick small{display:block;color:var(--mute)}
 .bigsum{display:flex;justify-content:space-between;font-size:26px;font-weight:800;margin:14px 0 4px}
+</style>
+<style>
+/* ---- Anpassung an Gerät: Handy · Tablet · PC ---- */
+.cats{flex-wrap:wrap;overflow:visible}
+@media (pointer:coarse){.opt{min-height:48px}.cats button{min-height:46px}.btn{min-height:54px}}
+@media (min-width:768px){
+  .olay{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,36vw,420px);padding-bottom:0}
+  .ocart{position:sticky;top:65px;height:calc(100vh - 65px);overflow-y:auto;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column}
+  .ocart .grow{flex:1}
+  .sendbar{position:sticky;bottom:0}.sum button{display:none}
+  .items{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .it{min-height:104px}.it .t{font-size:16px}
+  #login .logo{width:140px;height:140px}
+  #login h1{font-size:36px}#login .sub{font-size:19px}
+  .staff{max-width:620px;gap:12px}.staff button{font-size:19px;padding:14px 22px;min-height:58px}
+  .pad{grid-template-columns:repeat(3,104px);gap:16px}.pad button{height:80px;font-size:32px}
+  .rail{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .tki .tx b{font-size:20px}.tkh b{font-size:24px}
+}
+.ocart .line{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ld ld" "st lp";gap:8px 12px;align-items:center}
+.ocart .line .ld{grid-area:ld}.ocart .line .step{grid-area:st;justify-self:start}.ocart .line .lp{grid-area:lp;font-size:17px}
+@media (min-width:768px) and (max-height:920px){#login{padding:20px 18px}#login .logo{width:96px;height:96px}#login h1{font-size:30px;margin-top:10px}#login .sub{margin-bottom:16px}.staff{margin-bottom:18px}.dots{margin-bottom:16px}.pad button{height:68px}.pad{gap:12px}}
+@media (max-width:600px){.cats{gap:6px;padding:10px 12px}.cats button{padding:8px 12px;font-size:14px;min-height:40px}.oh .pill{font-size:13px}}
+.oh{flex-wrap:wrap}
+@media (min-width:1300px){.rail{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}}
+@media (max-width:480px){.kbar{gap:8px;padding:10px 12px}.kbar h1{font-size:21px}.kbar .clock{display:none}.kbar .snd{padding:8px 10px;font-size:13px}}
 </style>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh"><h3 id="shT"></h3><button class="xb" data-act="close" aria-label="Schließen">✕</button></div><div class="sb" id="shB"></div><div class="sf" id="shF"></div></div>
