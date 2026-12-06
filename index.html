@@ -908,7 +908,8 @@ setInterval(()=>{tick();if(!me)return;if(me.role==="kitchen")renderKitchen();if(
 const path=(location.pathname+location.hash).toLowerCase();
 if(/kitchen|kueche|küche/.test(path))setRole("kitchen");else if(/chef|admin/.test(path))setRole("chef");else setRole("waiter");
 const saved=ls.get("sess");
-if(saved&&(saved.role!=="waiter"||CFG.staff.some(s=>s.name===saved.name))){me=saved;if(saved.name)sel=saved.name}
+const pathRole=/kitchen|kueche|küche/.test(path)?"kitchen":/chef|admin/.test(path)?"chef":null;
+if(saved&&(!pathRole||saved.role===pathRole)&&(saved.role!=="waiter"||CFG.staff.some(s=>s.name===saved.name))){me=saved;if(saved.name)sel=saved.name}
 initStore().then(()=>{if(!$("#setup").classList.contains("hide"))return;if(me)enter()});
 }
 </script>
