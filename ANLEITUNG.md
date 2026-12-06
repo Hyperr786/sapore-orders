@@ -1,6 +1,6 @@
 # Sapore Italiano Orders – Einrichtung
 
-**Live:** https://sapore-italiano-orders.vercel.app · Küche: `/kitchen` · Chef: `/chef`  
+**Live (ein Link für alle):** https://sapore-italiano-orders.vercel.app → Benutzer antippen → PIN  
 **Restaurant-Konto (einmal pro Gerät):** team@sapore.example.com + euer Passwort  
 **Datenbank:** Supabase-Projekt `sapore-orders` (Organisation „Sapore Italiano“)
 

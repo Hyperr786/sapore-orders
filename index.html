@@ -77,6 +77,7 @@ input,textarea{font:inherit;color:inherit}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--shade)}
 .staff{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:440px;margin-bottom:26px}
 .staff button{display:flex;align-items:center;gap:8px;padding:11px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;font-size:17px;color:var(--blue);min-height:48px}
+.staff button.sp{color:var(--ink)}.staff .em{font-size:20px;line-height:1}
 .staff button.on{border-color:var(--acc);background:var(--accSoft);color:var(--acc)}
 .av{width:24px;height:24px;border-radius:50%;background:currentColor;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
 .av b{color:var(--card)}
@@ -96,8 +97,7 @@ input,textarea{font:inherit;color:inherit}
 <section id="login" class="center">
   <img class="logo" src="logo.png" alt="Sapore Italiano">
   <h1 id="lgName">Pizzeria Sapore Italiano</h1>
-  <p class="sub">Mitarbeiter-Anmeldung</p>
-  <div class="seg" id="roleSeg"><button data-r="waiter" class="on">Service</button><button data-r="kitchen">Küche</button><button data-r="chef">Chef</button></div>
+  <p class="sub">Wer bist du? Antippen und PIN eingeben</p>
   <div class="staff" id="staffList"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
@@ -523,10 +523,11 @@ $("#devOut").addEventListener("click",async()=>{if(!sb){toast("Im Demo-Modus nic
 /* ================= Navigation & login ================= */
 let me=null,role="waiter",sel=CFG.staff[0]?.name||"",pin="";
 function show(id){["setup","login","waiter","kitchen","chef"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
-function setRole(r){role=r;[...$("#roleSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.r===r));pin="";renderStaff();renderDots();hint()}
-function hint(bad){const h=$("#hint");h.className="hint"+(bad?" bad":"");h.textContent=bad?"Falsche PIN – bitte erneut versuchen":role==="kitchen"?"Küchen-PIN eingeben":role==="chef"?"Chef-PIN eingeben":"Hallo "+sel+", PIN eingeben"}
+function setRole(r){role=r;pin="";renderStaff();renderDots();hint()}
+function hint(bad){const h=$("#hint");h.className="hint"+(bad?" bad":"");h.textContent=bad?"Falsche PIN – bitte erneut versuchen":role==="kitchen"?"Küche: PIN eingeben":role==="chef"?"Chef: PIN eingeben":"Hallo "+sel+", PIN eingeben"}
 function renderStaff(){
-  $("#staffList").innerHTML=role!=="waiter"?`<button class="on"><span class="av"><b>${role==="kitchen"?"K":"C"}</b></span>${role==="kitchen"?"Küche":"Chef"}</button>`:CFG.staff.map(s=>`<button data-s="${esc(s.name)}" class="${s.name===sel?"on":""}"><span class="av"><b>${esc(s.name[0])}</b></span>${esc(s.name)}</button>`).join("");
+  $("#staffList").innerHTML=CFG.staff.map(x=>`<button data-s="${esc(x.name)}" class="${role==="waiter"&&x.name===sel?"on":""}"><span class="av"><b>${esc(x.name[0])}</b></span>${esc(x.name)}</button>`).join("")
+    +`<button data-r="kitchen" class="sp ${role==="kitchen"?"on":""}"><span class="em">👨‍🍳</span>Küche</button><button data-r="chef" class="sp ${role==="chef"?"on":""}"><span class="em">📊</span>Chef</button>`;
 }
 function renderDots(bad){const d=$("#dots");d.className="dots"+(bad?" bad":"");d.innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}
 $("#pad").innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join("")+`<button class="clr" data-k="c">CLR</button><button data-k="0">0</button><button class="go" data-k="g" aria-label="Anmelden">→</button>`;
@@ -539,8 +540,7 @@ function enter(){if(me.role==="kitchen")openKitchen();else if(me.role==="chef")o
 $("#pad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;unlockAudio();const k=b.dataset.k;
   if(k==="c")pin="";else if(k==="g"){if(pin.length===4)tryLogin();return}else if(pin.length<4)pin+=k;
   renderDots();hint();if(pin.length===4)setTimeout(tryLogin,120)});
-$("#staffList").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;sel=b.dataset.s;pin="";renderStaff();renderDots();hint()});
-$("#roleSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setRole(b.dataset.r)});
+$("#staffList").addEventListener("click",e=>{const r=e.target.closest("[data-r]");if(r){setRole(r.dataset.r);return}const b=e.target.closest("[data-s]");if(!b)return;sel=b.dataset.s;setRole("waiter")});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;
   if(a.dataset.act==="close")closeSheet();
   if(a.dataset.act==="logout"){me=null;cur=null;ls.set("sess",null);closeSheet();setRole("waiter");show("login")}});
