@@ -27,6 +27,18 @@ returns void language sql security invoker as $$
 $$;
 grant execute on function public.patch_order(uuid, jsonb) to authenticated;
 
+-- Fortlaufende Bestellnummer pro Tag (auch wenn zwei Kellner gleichzeitig senden)
+create or replace function public.order_no() returns trigger language plpgsql as $$
+declare n int;
+begin
+  perform pg_advisory_xact_lock(hashtext(new.day));
+  select coalesce(max((data->>'no')::int), 0) + 1 into n from public.orders where day = new.day;
+  new.data := jsonb_set(new.data, '{no}', to_jsonb(n));
+  return new;
+end $$;
+drop trigger if exists orders_no on public.orders;
+create trigger orders_no before insert on public.orders for each row execute function public.order_no();
+
 -- Live-Updates (Küche sieht neue Bestellungen sofort)
 do $$ begin
   alter publication supabase_realtime add table public.orders;
