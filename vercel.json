@@ -1,0 +1,13 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/kitchen", "destination": "/index.html" },
+    { "source": "/kueche", "destination": "/index.html" },
+    { "source": "/chef", "destination": "/index.html" },
+    { "source": "/waiter", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/(config|menu).js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

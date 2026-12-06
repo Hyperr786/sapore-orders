@@ -1,0 +1,28 @@
+-- ===== Sapore Italiano Orders – Datenbank einrichten =====
+-- In Supabase: links "SQL Editor" → "New query" → alles einfügen → "Run"
+
+create table if not exists public.orders (
+  id uuid primary key,
+  day text not null,                 -- z. B. 2026-12-06
+  data jsonb not null,               -- die komplette Bestellung
+  created_at timestamptz not null default now()
+);
+create index if not exists orders_day_idx on public.orders (day);
+
+-- Nur angemeldete Restaurant-Geräte dürfen lesen/schreiben
+alter table public.orders enable row level security;
+drop policy if exists "restaurant devices" on public.orders;
+create policy "restaurant devices" on public.orders
+  for all to authenticated using (true) with check (true);
+
+-- Status-Änderungen werden zusammengeführt statt überschrieben
+create or replace function public.patch_order(oid uuid, patch jsonb)
+returns void language sql security invoker as $$
+  update public.orders set data = data || patch where id = oid;
+$$;
+grant execute on function public.patch_order(uuid, jsonb) to authenticated;
+
+-- Live-Updates (Küche sieht neue Bestellungen sofort)
+do $$ begin
+  alter publication supabase_realtime add table public.orders;
+exception when duplicate_object then null; end $$;
