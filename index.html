@@ -136,7 +136,7 @@ input,textarea{font:inherit;color:inherit}
       <span class="chip" id="wChip"></span>
       <button class="lnk" data-act="logout">Abmelden</button>
     </div>
-    <div class="tabs" id="wTabs"><button data-v="new" class="on">＋ Neu</button><button data-v="now">Aktuell<span class="cnt hide" id="nowCnt"></span></button><button data-v="hist">🕒 Verlauf</button></div>
+    <div class="tabs" id="wTabs"><button data-v="new" class="on">＋ Neu</button><button data-v="now">Aktuell<span class="cnt hide" id="nowCnt"></span></button></div>
   </header>
 
   <div id="vStart" class="wrap">
@@ -247,7 +247,7 @@ input,textarea{font:inherit;color:inherit}
 .st{font-size:13px;font-weight:800;padding:5px 11px;border-radius:99px;white-space:nowrap}
 .st.new{background:var(--blueSoft);color:var(--blue)}.st.cook{background:var(--warnSoft);color:var(--warn)}.st.ready{background:var(--green);color:#fff}
 .st.served{background:var(--warnSoft);color:var(--warn)}.st.paid{background:var(--greenSoft);color:var(--green)}.st.cancelled{background:var(--line);color:var(--mute)}
-.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 4px}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 4px}
 .prog div{text-align:center;font-size:11px;font-weight:700;color:var(--mute)}
 .prog div::before{content:"";display:block;height:5px;border-radius:9px;background:var(--line);margin-bottom:4px}
 .prog div.on::before{background:var(--green)}.prog div.cur{color:var(--ink)}
@@ -256,7 +256,7 @@ input,textarea{font:inherit;color:inherit}
 .oc li{padding:3px 0}.oc li small{color:var(--mute)}.oc li .nt{color:var(--acc);font-weight:600}
 .oc .tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-weight:700}
 .oc .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.info{flex:1;padding:12px;border-radius:14px;background:var(--bg);color:var(--mute);font-weight:700;text-align:center}
+.info{flex:1 1 100%;padding:12px;border-radius:14px;background:var(--bg);color:var(--mute);font-weight:700;text-align:center}
 .btn{flex:1;min-height:52px;border-radius:14px;font-weight:800;font-size:16px;background:var(--bg);border:1.5px solid var(--line);padding:0 14px}
 .btn.g{background:var(--green);border-color:var(--green);color:#fff}
 .btn.a{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -280,13 +280,6 @@ input,textarea{font:inherit;color:inherit}
     <div class="flt"><h2>Aktuelle Bestellungen</h2><div class="seg" id="mineSeg" style="margin:0"><button data-m="1" class="on">Meine</button><button data-m="0">Alle</button></div></div>
     <div class="ocards" id="nowList"></div>
   </div>
-  <div id="vHist" class="wrap hide">
-    <h2>Verlauf heute</h2>
-    <p class="lead">Wann wurde was bestellt, gekocht, serviert und bezahlt?</p>
-    <input class="srch" id="hQ" placeholder="Tisch-Nr., Name oder #Bestellnummer" autocomplete="off">
-    <div class="hf" id="hF"><button class="opt on" data-f="all">Alle</button><button class="opt" data-f="open">Noch offen</button><button class="opt" data-f="paid">Bezahlt</button><button class="opt" data-f="late">Über 30 Min</button></div>
-    <div class="ocards" id="histList"></div>
-  </div>
 </section>
 
 <!-- KITCHEN -->
@@ -297,12 +290,13 @@ input,textarea{font:inherit;color:inherit}
 .clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .snd{padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--bg);white-space:nowrap}
 .snd.on{border-color:var(--green);color:var(--green)}
-.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px max(3vw,16px) 40px;align-items:start}
-@media(max-width:820px){.rail{grid-template-columns:minmax(0,1fr)}}
-.col h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:17px;font-weight:800}
-.col h3 i{width:10px;height:10px;border-radius:50%;background:var(--blue)}
-.col.c2 h3 i{background:var(--warn)}.col.c3 h3 i{background:var(--green)}
-.col h3 span{color:var(--mute);font-weight:700}
+.kcount{font-weight:800;color:var(--mute);white-space:nowrap}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:16px max(3vw,16px) 90px;align-items:start}
+.tk .big{flex:1;min-height:64px;font-size:21px;border-radius:16px}
+.kdone{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--mute);font-size:20px;font-weight:700}
+.kdone b{display:block;font-size:56px}
+.undo{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:94vw}
+.undo button{background:var(--acc);color:#fff;font-weight:800;padding:10px 14px;border-radius:12px;white-space:nowrap}
 .tk{background:var(--card);border-radius:18px;margin-bottom:14px;overflow:hidden;box-shadow:0 6px 18px var(--shade);border:1px solid var(--line)}
 .tk.fresh{animation:pop 1.2s ease 3}
 @keyframes pop{0%,100%{box-shadow:0 6px 18px var(--shade)}50%{box-shadow:0 0 0 6px var(--acc)}}
@@ -325,12 +319,9 @@ input,textarea{font:inherit;color:inherit}
 .kempty{border:2px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--mute)}
 </style>
 <section id="kitchen" class="hide">
-  <div class="kbar"><h1>👨‍🍳 Küche</h1><span class="clock" id="clock"></span><button class="snd" id="kHistBtn">🕒 Verlauf</button><button class="snd" id="sndBtn">🔇 Ton aktivieren</button><button class="lnk" data-act="logout">Abmelden</button></div>
-  <div class="rail">
-    <div class="col c1"><h3><i></i>Neu <span id="k1n"></span></h3><div id="k1"></div></div>
-    <div class="col c2"><h3><i></i>In Arbeit <span id="k2n"></span></h3><div id="k2"></div></div>
-    <div class="col c3"><h3><i></i>Fertig – wartet auf Abholung <span id="k3n"></span></h3><div id="k3"></div></div>
-  </div>
+  <div class="kbar"><h1>👨‍🍳 Küche</h1><span class="kcount" id="kCount"></span><span class="clock" id="clock"></span><button class="snd" id="sndBtn">🔇 Ton aktivieren</button><button class="lnk" data-act="logout">Abmelden</button></div>
+  <div class="rail" id="rail"></div>
+  <div class="undo hide" id="undo"><span id="undoTxt"></span><button id="undoBtn">↩ Rückgängig</button></div>
 </section>
 
 <!-- CHEF -->
@@ -361,6 +352,8 @@ input,textarea{font:inherit;color:inherit}
 .close p{margin:0 0 12px;color:var(--mute)}
 .close .act{display:flex;gap:10px;flex-wrap:wrap}
 .close .btn{flex:1 1 220px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;font-size:15px;max-height:320px;overflow:auto}
+.pl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .t{color:var(--mute);font-variant-numeric:tabular-nums}.pl b{text-align:right;white-space:nowrap}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .btn:disabled{opacity:.45}
 .warnbox{background:var(--warnSoft);color:var(--warn);font-weight:700;padding:10px 12px;border-radius:12px;margin-bottom:12px}
@@ -380,10 +373,13 @@ input,textarea{font:inherit;color:inherit}
       <div class="panel"><h3>Bestseller je Bereich</h3><div id="topCats"></div></div>
       <div class="panel"><h3>Bestellungen pro Stunde</h3><div class="hrs" id="hrs"></div></div>
       <div class="panel"><h3>Service-Team</h3><div id="staffStats"></div></div>
+      <div class="panel"><h3>💶 Zahlungen</h3><div id="payList"></div></div>
+      <div class="panel"><h3>⏳ Noch nicht bezahlt</h3><div id="openList"></div></div>
     </div>
     <h2 style="font-size:24px">Alle Bestellungen</h2>
     <p class="lead">Suchen, wenn sich ein Gast beschwert</p>
     <input class="srch" id="cQ" placeholder="Tisch-Nr., Name oder #Bestellnummer" autocomplete="off">
+    <div class="hf" id="cF"><button class="opt on" data-f="all">Alle</button><button class="opt" data-f="open">Noch offen</button><button class="opt" data-f="paid">Bezahlt</button><button class="opt" data-f="late">Über 30 Min</button></div>
     <div class="ocards" id="cList"></div>
     <p style="margin-top:30px;text-align:center"><button class="lnk" id="devOut">Dieses Gerät vom Restaurant-Konto abmelden</button></p>
   </div>
@@ -557,22 +553,22 @@ $("#ov").addEventListener("click",closeSheet);
 const TL={dine:"IM HAUS",take:"ABHOLUNG",del:"LIEFERUNG"};
 const SERVED={dine:"Serviert",take:"Übergeben",del:"Unterwegs"};
 const SERVE_BTN={dine:"✓ Abgeholt & serviert",take:"✓ An Kunden übergeben",del:"✓ Fahrer ist unterwegs"};
-const STL={new:"Gesendet",cook:"Küche kocht",ready:"Fertig – abholen!",served:"Wartet auf Zahlung",paid:"Bezahlt",cancelled:"Storniert"};
-const STEP={new:0,cook:1,ready:2,served:3,paid:4};
+const STL={new:"In der Küche",cook:"In der Küche",ready:"Fertig – abholen!",served:"Wartet auf Zahlung",paid:"Bezahlt",cancelled:"Storniert"};
+const STEP={new:0,cook:0,ready:1,served:2,paid:3};
 const who=o=>o.type==="dine"?"Tisch "+o.table:o.type==="take"?"Abholung"+(o.name?" · "+o.name:""):"Lieferung · "+o.name;
 const kitchenItems=o=>(o.items||[]).filter(i=>i.kind!=="drink"||CFG.drinksToKitchen);
 const itemsHtml=o=>(o.items||[]).map(i=>`<li><b>${esc(i.qty)}×</b> ${esc(i.name)}${i.opts?` <small>(${esc(i.opts)})</small>`:""}${i.note?` <span class="nt">⚑ ${esc(i.note)}</span>`:""}</li>`).join("");
 const isOpen=o=>o.status!=="paid"&&o.status!=="cancelled";
 
 /* ================= Waiter ================= */
-let cur=null,kind="food",cat="piz",timing="0",mineOnly=true,hFilter="all";
+let cur=null,kind="food",cat="piz",timing="0",mineOnly=true;
 function openWaiter(){show("waiter");$("#wChip").innerHTML=`<span class="av"><b>${esc(me.name[0])}</b></span><span>${esc(me.name)}</span>`;wView(cur?"new":"new");renderNow()}
 function wView(v){
   [...$("#wTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $("#vStart").classList.toggle("hide",!(v==="new"&&!cur));$("#vOrder").classList.toggle("hide",!(v==="new"&&cur));
-  $("#vNow").classList.toggle("hide",v!=="now");$("#vHist").classList.toggle("hide",v!=="hist");
+  $("#vNow").classList.toggle("hide",v!=="now");
   $("#wTop").classList.toggle("hide",v==="new"&&!!cur);window.scrollTo(0,0);
-  if(v==="now")renderNow();if(v==="hist")renderHist();
+  if(v==="now")renderNow();
 }
 $("#wTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)wView(b.dataset.v)});
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{const m=b.dataset.mode;if(m==="dine")pickTable();else if(m==="take")takeSheet();else delSheet()}));
@@ -682,11 +678,10 @@ $("#sendBtn").addEventListener("click",async()=>{
 });
 
 /* current orders (waiter) */
-function progHtml(o){const s=o.status==="cancelled"?-1:STEP[o.status];const labels=["Gesendet","Küche","Fertig",SERVED[o.type]||"Serviert","Bezahlt"];return`<div class="prog">${labels.map((l,i)=>`<div class="${i<=s?"on":""} ${i===s?"cur":""}">${l}</div>`).join("")}</div>`}
+function progHtml(o){const s=o.status==="cancelled"?-1:STEP[o.status];const labels=["Küche","Fertig",SERVED[o.type]||"Serviert","Bezahlt"];return`<div class="prog">${labels.map((l,i)=>`<div class="${i<=s?"on":""} ${i===s?"cur":""}">${l}</div>`).join("")}</div>`}
 function actHtml(o){
   const id=esc(o.id);let a="";
-  if(o.status==="new")a=`<div class="info">⏳ Wartet auf Küche · ${ago(o.createdAt)}</div><button class="btn sm" data-cancel="${id}">Stornieren</button>`;
-  else if(o.status==="cook")a=`<div class="info">👨‍🍳 Küche kocht · seit ${ago(o.cookAt||o.createdAt)}</div>`;
+  if(o.status==="new"||o.status==="cook")a=`<div class="info">👨‍🍳 In der Küche · seit ${ago(o.createdAt)}</div><button class="btn sm" data-cancel="${id}">Stornieren</button>`;
   else if(o.status==="ready")a=`<button class="btn g" data-serve="${id}">${SERVE_BTN[o.type]}</button>`;
   else if(o.status==="served")a=`<button class="btn a" data-pay="${id}">💶 Bezahlung</button>`;
   if(o.type==="dine")a+=`<button class="btn sm" data-more="${esc(o.table)}">＋ Nachbestellen</button>`;
@@ -734,7 +729,7 @@ function paySheet(o){
 /* history */
 function timeline(o){
   const end=o.servedAt||o.paidAt||null,wait=(end||Date.now())-o.createdAt,m=wait/60000;
-  const steps=[["Bestellt",o.createdAt],["In Arbeit (Küche)",o.cookAt],["Fertig",o.readyAt],[SERVED[o.type]||"Serviert",o.servedAt],["Bezahlt"+(o.pay?(o.pay==="bar"?" (bar)":" (Karte)"):""),o.paidAt]];
+  const steps=[["Bestellt",o.createdAt]].concat(o.cookAt?[["In Arbeit (Küche)",o.cookAt]]:[]).concat([["Küche fertig",o.readyAt]]).concat([,[SERVED[o.type]||"Serviert",o.servedAt],["Bezahlt"+(o.pay?(o.pay==="bar"?" (bar)":" (Karte)"):""),o.paidAt]]);
   if(o.status==="cancelled")steps.push(["Storniert",o.cancelledAt]);
   let prev=null;
   const li=steps.map(([l,t])=>{const s=`<li class="${t?"on":""}"><i></i><span>${esc(l)}${t&&prev?`<em>${t-prev<60000?"sofort":"+"+dur(t-prev)}</em>`:""}</span><b>${t?hm(t):"–"}</b></li>`;if(t)prev=t;return s}).join("");
@@ -753,41 +748,35 @@ function histCards(list,q,f){
   if(!out.length)return`<div class="empty">${list.length?"Keine passende Bestellung gefunden.":"Noch keine Bestellungen."}</div>`;
   return out.map(o=>`<div class="oc"><div class="r1"><span class="who">${esc(who(o))}</span><span class="st ${o.status}">${STL[o.status]}</span></div><div class="meta">#${esc(o.no)} · ${esc(o.staff)} · ${eur(o.total)}${o.dueAt?` · gewünscht für ${hm(o.dueAt)}`:""}</div><ul>${itemsHtml(o)}</ul>${timeline(o)}</div>`).join("");
 }
-function renderHist(){if(!me||me.role!=="waiter"||$("#vHist").classList.contains("hide"))return;$("#histList").innerHTML=histCards(ORD,$("#hQ").value,hFilter);[...$("#hF").children].forEach(b=>b.classList.toggle("on",b.dataset.f===hFilter))}
-$("#hQ").addEventListener("input",renderHist);
-$("#hF").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){hFilter=b.dataset.f;renderHist()}});
 
 /* ================= Kitchen ================= */
 const fresh=new Set();
 function openKitchen(){show("kitchen");renderKitchen();keepAwake();syncSnd()}
 function ticket(o){
-  const age=(Date.now()-o.createdAt)/60000,ac2=age>25?"l":age>15?"w":"",ki=kitchenItems(o),dr=(o.items||[]).filter(i=>i.kind==="drink"&&!CFG.drinksToKitchen);
+  const age=(Date.now()-o.createdAt)/60000,ac2=age>25?"l":age>15?"w":"",ki=kitchenItems(o);
   const head=o.type==="dine"?`<b>Tisch ${esc(o.table)}</b><span>Im Haus</span>`:o.type==="take"?`<b>${esc(o.name||"Abholung")}</b><span>Abholung</span>`:`<b>${esc(o.name)}</b><span>Lieferung</span>`;
-  const id=esc(o.id);
-  const btn=o.status==="new"?`<button class="btn a" data-st="cook" data-id="${id}">▶ Starten</button>`:o.status==="cook"?`<button class="btn g" data-st="ready" data-id="${id}">✓ Fertig</button>`:`<button class="btn sm" data-st="cook" data-id="${id}">↩ Zurück</button>`;
-  return`<div class="tk ${fresh.has(o.id)?"fresh":""}"><div class="tkh ${esc(o.type)}">${head}</div><div class="tkm"><span>#${esc(o.no)} · ${esc(o.staff)} · ${hm(o.createdAt)}</span><span class="age ${ac2}">${ago(o.createdAt)}</span></div>
+  return`<div class="tk ${fresh.has(o.id)?"fresh":""}"><div class="tkh ${esc(o.type)}">${head}</div><div class="tkm"><span>#${esc(o.no)} · ${hm(o.createdAt)}</span><span class="age ${ac2}">${ago(o.createdAt)}</span></div>
   ${o.dueAt?`<div class="due">🕒 Fertig für ${hm(o.dueAt)}</div>`:""}
   <ul class="tki">${ki.map(i=>`<li><span class="q">${esc(i.qty)}×</span><div class="tx"><b>${esc(i.n)} ${esc(i.name)}</b>${i.opts?`<small>${esc(i.opts)}</small>`:""}${i.note?`<span class="nt">⚑ ${esc(i.note)}</span>`:""}</div></li>`).join("")}</ul>
-  ${dr.length?`<div class="tkd">🥤 Getränke (Service): ${dr.map(i=>esc(i.qty+"× "+i.name)).join(", ")}</div>`:""}
-  ${o.type==="del"?`<div class="addr">📍 ${esc(o.street)} ${esc(o.house)}, ${esc(o.city)}${o.tel?` · ☎ ${esc(o.tel)}`:""}</div>`:""}
-  <div class="tka">${btn}</div></div>`;
+  <div class="tka"><button class="btn g big" data-done="${esc(o.id)}">✓ Fertig</button></div></div>`;
 }
 function renderKitchen(){
   if(!me||me.role!=="kitchen")return;
-  const key=o=>o.dueAt||o.createdAt,K=ORD.filter(o=>o.needsKitchen!==false);
-  const nw=K.filter(o=>o.status==="new").sort((a,b)=>key(a)-key(b)),ck=K.filter(o=>o.status==="cook").sort((a,b)=>key(a)-key(b)),rd=K.filter(o=>o.status==="ready").sort((a,b)=>(a.readyAt||0)-(b.readyAt||0));
-  const fill=(id,arr,msg)=>{$("#"+id).innerHTML=arr.length?arr.map(ticket).join(""):`<div class="kempty">${msg}</div>`;$("#"+id+"n").textContent=arr.length};
-  fill("k1",nw,"Keine neuen Bestellungen");fill("k2",ck,"Nichts in Arbeit");fill("k3",rd,"Nichts wartet auf Abholung");
+  const key=o=>o.dueAt||o.createdAt;
+  const todo=ORD.filter(o=>o.needsKitchen!==false&&(o.status==="new"||o.status==="cook")&&kitchenItems(o).length).sort((a,b)=>key(a)-key(b));
+  $("#kCount").textContent=todo.length?todo.length+" offen":"";
+  $("#rail").innerHTML=todo.length?todo.map(ticket).join(""):`<div class="kdone"><b>✓</b>Alles erledigt – keine offenen Bestellungen</div>`;
 }
-$("#kitchen").addEventListener("click",e=>{unlockAudio();keepAwake();const b=e.target.closest("[data-st]");if(!b)return;b.disabled=true;
-  const o=ORD.find(x=>x.id===b.dataset.id),p={status:b.dataset.st};if(p.status==="cook"&&o&&!o.cookAt)p.cookAt=Date.now();if(p.status==="ready")p.readyAt=Date.now();
-  fresh.delete(b.dataset.id);save(()=>B.patch(b.dataset.id,p))});
-function syncSnd(){const s=$("#sndBtn");s.classList.toggle("on",soundOn);s.textContent=soundOn?"🔔 Ton an":"🔇 Ton aktivieren"}
+let undoT=null,undoId=null;
+function showUndo(o){undoId=o.id;$("#undoTxt").textContent="✓ "+who(o)+" fertig";$("#undo").classList.remove("hide");clearTimeout(undoT);undoT=setTimeout(()=>{$("#undo").classList.add("hide");undoId=null},7000)}
+$("#undoBtn").addEventListener("click",()=>{if(!undoId)return;const id=undoId;undoId=null;$("#undo").classList.add("hide");save(()=>B.patch(id,{status:"new",readyAt:null}))});
+$("#kitchen").addEventListener("click",e=>{unlockAudio();keepAwake();const b=e.target.closest("[data-done]");if(!b)return;b.disabled=true;
+  const o=ORD.find(x=>x.id===b.dataset.done);fresh.delete(b.dataset.done);const tk=b.closest(".tk");if(tk)tk.style.opacity=".35";
+  save(()=>B.patch(b.dataset.done,{status:"ready",readyAt:Date.now()})).then(ok=>{if(ok&&o)showUndo(o)})});function syncSnd(){const s=$("#sndBtn");s.classList.toggle("on",soundOn);s.textContent=soundOn?"🔔 Ton an":"🔇 Ton aktivieren"}
 $("#sndBtn").addEventListener("click",()=>{unlockAudio();soundOn=!soundOn;ls.set("snd",soundOn);syncSnd();if(soundOn)beep(1)});
-$("#kHistBtn").addEventListener("click",()=>{openSheet("Verlauf heute",`<input class="srch" id="kQ" placeholder="Tisch-Nr., Name oder #Bestellnummer" autocomplete="off"><div class="ocards" id="kHL">${histCards(ORD,"","all")}</div>`);sheetKind="khist";$("#kQ").oninput=()=>{$("#kHL").innerHTML=histCards(ORD,$("#kQ").value,"all")}});
 
 /* ================= Chef: statistics, PDF, closing the day ================= */
-let cDay=today(),cOrders=[],pdfDone=new Set(),cDays=[];
+let cDay=today(),cOrders=[],pdfDone=new Set(),cDays=[],cFilter="all";
 function stats(list){
   const valid=list.filter(o=>o.status!=="cancelled"),paid=valid.filter(o=>o.status==="paid");
   const sum=a=>a.reduce((s,o)=>s+(o.total||0),0),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
@@ -818,6 +807,7 @@ function renderChef(){
     ["","Ø Küchenzeit",fm(s.avgKitchen),"Bestellt → fertig"],
     ["","Ø Wartezeit Gast",fm(s.avgServe),s.maxWait?"Längste: "+dur(s.maxWait.servedAt-s.maxWait.createdAt)+" ("+who(s.maxWait)+")":"Bestellt → serviert"],
     ["","Noch offen",eur(s.open),s.openCount+" unbezahlte Bestellungen"],
+    ...(isToday?[["","Gerade in der Küche",String(cOrders.filter(o=>o.status==="new"||o.status==="cook").length),cOrders.filter(o=>o.status==="ready").length+" abholbereit · "+cOrders.filter(o=>o.status==="served").length+" warten auf Zahlung"]]:[]),
     ["","Verkauft",s.pieces.food+" Speisen",s.pieces.drink+" Getränke"]
   ].map(t=>`<div class="tile ${t[0]}"><span>${t[1]}</span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></div>`).join("");
   $("#topAll").innerHTML=s.top.length?bars(s.top.slice(0,10).map(i=>({label:i.n+" · "+i.name,qty:i.qty,rev:i.rev,kind:i.kind})),"qty",a=>a.qty+"× · "+eur(a.rev)):`<div class="empty">Noch keine Daten</div>`;
@@ -828,8 +818,13 @@ function renderChef(){
   $("#staffStats").innerHTML=s.staff.length?bars(s.staff.map(x=>({label:x.name,count:x.count,rev:x.rev})),"rev",a=>a.count+" Best. · "+eur(a.rev)):`<div class="empty">Noch keine Daten</div>`;
   const done=pdfDone.has(cDay);
   $("#closeBox").innerHTML=`<h3 style="margin:0 0 6px;font-size:19px">📄 Tagesabschluss</h3><p>Erst den Tagesbericht als PDF speichern. Danach kannst du den Tag abschließen – die Bestellungen werden dann aus der Datenbank gelöscht.</p>${s.openCount?`<div class="warnbox">⚠ ${s.openCount} Bestellung(en) sind noch nicht bezahlt (${eur(s.open)}).</div>`:""}<div class="act"><button class="btn a" id="pdfBtn" ${cOrders.length?"":"disabled"}>📄 PDF herunterladen</button><button class="btn red" id="closeBtn" ${done&&cOrders.length?"":"disabled"}>${done?"🗑 Tag abschließen & löschen":"🔒 Erst PDF herunterladen"}</button></div>`;
-  $("#cList").innerHTML=histCards(cOrders,$("#cQ").value,"all");
+  const paidL=s.paid.slice().sort((a,b)=>b.paidAt-a.paidAt),openL=s.valid.filter(o=>o.status!=="paid").sort((a,b)=>a.createdAt-b.createdAt);
+  $("#payList").innerHTML=paidL.length?`<div class="pl">${paidL.map(o=>`<span class="t">${hm(o.paidAt)}</span><span>${esc(who(o))} · ${o.pay==="bar"?"💶 Bar":"💳 Karte"}</span><b>${eur(o.total)}</b>`).join("")}</div>`:`<div class="empty">Noch keine Zahlungen</div>`;
+  $("#openList").innerHTML=openL.length?`<div class="pl">${openL.map(o=>`<span class="t">${hm(o.createdAt)}</span><span>${esc(who(o))} · ${esc(STL[o.status])} · ${esc(o.staff)}</span><b>${eur(o.total)}</b>`).join("")}</div>`:`<div class="empty">Alles bezahlt ✓</div>`;
+  renderCList();
 }
+function renderCList(){$("#cList").innerHTML=histCards(cOrders,$("#cQ").value,cFilter);[...$("#cF").children].forEach(b=>b.classList.toggle("on",b.dataset.f===cFilter))}
+$("#cF").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){cFilter=b.dataset.f;renderCList()}});
 async function savePdf(){
   let bytes;try{bytes=buildPdf(cDay,cOrders)}catch(err){toast("PDF konnte nicht erstellt werden","bad");return}
   const fname=CFG.restaurant.replace(/\s+/g,"-")+"-Tagesbericht-"+cDay+".pdf",blob=new Blob([bytes],{type:"application/pdf"});
@@ -838,7 +833,7 @@ async function savePdf(){
   else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
   pdfDone.add(cDay);renderChef();toast("PDF gespeichert ✓","ok");
 }
-$("#cQ").addEventListener("input",()=>{$("#cList").innerHTML=histCards(cOrders,$("#cQ").value,"all")});
+$("#cQ").addEventListener("input",renderCList);
 $("#closeBox").addEventListener("click",e=>{
   if(e.target.closest("#pdfBtn"))savePdf();
   if(e.target.closest("#closeBtn")){const n=cOrders.length;openSheet("Tag abschließen?",`<p class="desc">${n} Bestellungen vom <b>${esc(fmtDay(cDay))}</b> werden endgültig aus der Datenbank gelöscht. Hast du das PDF gespeichert und geprüft?</p>`,`<button class="btn" data-act="close">Abbrechen</button><button class="btn red" id="reallyClose">Endgültig löschen</button>`);
@@ -902,12 +897,11 @@ subs.push(ch=>{
     if(me&&me.role==="kitchen"&&c.type==="added"&&c.o.needsKitchen!==false){fresh.add(c.o.id);setTimeout(()=>{fresh.delete(c.o.id)},5000);beep(3);toast("🔔 Neue Bestellung: "+who(c.o))}
     if(me&&me.role==="waiter"&&c.type==="status"&&c.o.status==="ready"&&c.o.staff===me.name){beep(2);buzz();toast("✅ Fertig zum Abholen: "+who(c.o),"ok")}
   });
-  renderKitchen();renderNow();renderHist();
-  if(sheetKind==="khist"&&$("#kHL"))$("#kHL").innerHTML=histCards(ORD,$("#kQ").value,"all");
+  renderKitchen();renderNow();
   if(me&&me.role==="chef"&&cDay===today()){cOrders=ORD.slice();renderChef()}
 });
 function tick(){const d=new Date();$("#clock").textContent=pad2(d.getHours())+":"+pad2(d.getMinutes())}
-setInterval(()=>{tick();if(!me)return;if(me.role==="kitchen")renderKitchen();if(me.role==="waiter"){renderNow();renderHist()}
+setInterval(()=>{tick();if(!me)return;if(me.role==="kitchen")renderKitchen();if(me.role==="waiter")renderNow();if(me.role==="chef"&&cDay===today())renderChef();
   if(today()!==bootDay&&!$("#sheet").classList.contains("on")&&!cur)location.reload()},30000);tick();const bootDay=today();
 
 /* ================= Start ================= */
