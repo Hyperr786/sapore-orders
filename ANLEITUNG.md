@@ -1,5 +1,9 @@
 # Sapore Italiano Orders – Einrichtung
 
+**Live:** https://sapore-italiano-orders.vercel.app · Küche: `/kitchen` · Chef: `/chef`  
+**Restaurant-Konto (einmal pro Gerät):** team@sapore.example.com + euer Passwort  
+**Datenbank:** Supabase-Projekt `sapore-orders` (Organisation „Sapore Italiano“)
+
 Kellner-, Küchen- und Chef-App in einem. Läuft in jedem Browser (Handy, Tablet, PC), ohne Installation.
 
 | Datei | Wofür |
