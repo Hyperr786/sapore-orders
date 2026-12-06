@@ -4,7 +4,7 @@
 //            Sonderart (optional): "blech" = Pizzablech, "steak" = Garstufe abfragen
 // Getränke:  [Nummer, Kategorie, Name, Preis ODER [[Größe, Preis], ...], Info, [Auswahl-Titel, [Optionen]]]
 window.MENU = {
-  foodCats: [["piz","Pizza"],["pas","Pasta"],["sal","Salate"],["fis","Fisch"],["fle","Fleisch"],["des","Dessert"]],
+  foodCats: [["piz","Pizza"],["pas","Pasta"],["ant","Vorspeisen"],["sup","Suppen"],["sal","Salate"],["fis","Fisch"],["fle","Fleisch"],["des","Dessert"]],
   drinkCats: [["soft","Alkoholfrei"],["bier","Bier"],["hot","Heiß"],["wein","Wein & Sekt"],["aper","Aperitif"],["spir","Spirituosen"]],
 
   // Optionen, die beim Bestellen abgefragt werden
@@ -19,6 +19,24 @@ window.MENU = {
   },
 
   food: [
+    // Suppen
+    [1,"sup","Zuppa di Pommodoro",5.5,"Tomatencremesuppe mit Sahne"],
+    [2,"sup","Zuppa di Verdura",5.5,"Gemüsesuppe"],
+    [3,"sup","Zuppa di Spinaci",5.5,"Spinatsuppe mit Sahne"],
+    [4,"sup","Zuppa di Pesce",7,"Fischsuppe"],
+    [5,"sup","Zuppa di Pollo",6.5,"Hühnersuppe"],
+    // Vorspeisen
+    [6,"ant","Pizza Pane con Aglio",4.9,"Pizzabrot mit Knoblauch"],
+    [7,"ant","Pizza Brötchen",5.5,""],
+    [8,"ant","Bruschetta Tradizionale",5.9,"Geröstetes Brot mit frischen Tomaten, Knoblauch und Basilikum"],
+    [9,"ant","Bruschetta Capricciosa",5.9,"Geröstetes Brot mit Kapern, Oliven, Sardellen und Thunfischcreme"],
+    [10,"ant","Antipasto Rustico",11,"Gegrilltes Gemüse, Parmaschinken, Oliven, Parmesan"],
+    [11,"ant","Tricolore Italiano",10,"Frische Tomaten, Mozzarella, Basilikum"],
+    [12,"ant","Lumaca Aglio",9,"Schnecken mit Knoblauch und Sahnesoße"],
+    [13,"ant","Lumaca Provenzial",9.5,"Schnecken mit Tomaten, Sahnesoße, Kräuter der Provence"],
+    [14,"ant","Carpaccio di Manzo",12.5,"Rinder-Carpaccio"],
+    [15,"ant","Vitello Tonnato",13,"Hauchdünnes Kalbfleisch in Thunfischsoße"],
+    [16,"ant","Melanzana Parmigiana",8,"Auberginen-Auflauf"],
     // Salate
     [17,"sal","Insalata Verde e Rucola",5,"Grüner Salat mit Rucola"],
     [18,"sal","Insalata di Pomodoro",6.5,"Tomatensalat mit Zwiebeln"],
