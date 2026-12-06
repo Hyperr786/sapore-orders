@@ -5,8 +5,8 @@ window.APP_CONFIG = {
 
   // Supabase → Project Settings → API (bzw. "Data API")
   // Leer lassen = Demo-Modus (Bestellungen bleiben nur auf diesem Gerät)
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://bwvtnwsiehzviwpftzgs.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ3dnRud3NpZWh6dml3cGZ0emdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NjM0OTAsImV4cCI6MjExMjEzOTQ5MH0.VkAILNH8q9plnaDmB-CW27YmuXXOjr_0mdlN6Py0nLM",
 
   // Mitarbeiter im Service (Name + 4-stellige PIN)
   staff: [

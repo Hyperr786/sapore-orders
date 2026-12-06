@@ -9,6 +9,11 @@ create table if not exists public.orders (
 );
 create index if not exists orders_day_idx on public.orders (day);
 
+-- Zugriff über die API nur für angemeldete Geräte
+revoke all on public.orders from anon;
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.orders to authenticated;
+
 -- Nur angemeldete Restaurant-Geräte dürfen lesen/schreiben
 alter table public.orders enable row level security;
 drop policy if exists "restaurant devices" on public.orders;
