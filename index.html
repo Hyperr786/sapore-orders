@@ -526,9 +526,20 @@ function CDB(db){const col=db.collection("orders");return{name:"claude",
   async listDay(d){const s=await col.where("day","==",d).get();return s.docs.map(x=>Object.assign({},x.data(),{id:x.id}))},
   async days(){const s=await col.limit(1000).get();return [...new Set(s.docs.map(x=>x.data().day))]},
   async delDay(d){const s=await col.where("day","==",d).get();for(const x of s.docs)await col.doc(x.id).delete()}}}
+const SRV={name:"server",t:null,es:null,
+  async api(path,opt){const r=await fetch(path,Object.assign({headers:{"Content-Type":"application/json"},cache:"no-store"},opt||{}));if(!r.ok)throw new Error("HTTP "+r.status);return r.json()},
+  async refresh(){try{const j=await this.api("/api/orders?day="+today());conn("");applyOrders(j.orders)}catch(e){conn("⚠ Keine Verbindung zum Restaurant-Server – WLAN prüfen")}},
+  async start(){await this.refresh();const open=()=>{try{this.es=new EventSource("/api/events");this.es.onmessage=()=>{clearTimeout(this.t);this.t=setTimeout(()=>this.refresh(),120)};this.es.onerror=()=>{conn("⚠ Verbindung zum Restaurant-Server unterbrochen – verbinde neu …")};this.es.onopen=()=>this.refresh()}catch(e){}};open();
+    setInterval(()=>{if(!document.hidden)this.refresh()},10000);document.addEventListener("visibilitychange",()=>{if(document.hidden){if(this.es){this.es.close();this.es=null}}else{if(!this.es)open();this.refresh()}});window.addEventListener("online",()=>this.refresh())},
+  async add(o){await this.api("/api/orders",{method:"POST",body:JSON.stringify(o)});await this.refresh()},
+  async patch(id,p){await this.api("/api/orders/"+encodeURIComponent(id),{method:"POST",body:JSON.stringify(p)});await this.refresh()},
+  async listDay(d){return (await this.api("/api/orders?day="+d)).orders},
+  async days(){return this.api("/api/days")},
+  async delDay(d){await this.api("/api/days/"+d,{method:"DELETE"});await this.refresh()}};
 let B=LOCAL;
 async function save(fn,okMsg){try{await fn();if(okMsg)toast(okMsg,"ok");return true}catch(e){toast("Speichern fehlgeschlagen – Internet prüfen","bad");return false}}
 async function initStore(){
+  if(CFG.server==="local"){B=SRV;await B.start();return}
   if(CFG.supabaseUrl&&CFG.supabaseAnonKey){
     try{await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js")}catch(e){conn("Supabase konnte nicht geladen werden – Internet prüfen");return}
     sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -544,6 +555,7 @@ $("#setupForm").addEventListener("submit",async e=>{e.preventDefault();const btn
   const {error}=await sb.auth.signInWithPassword({email:$("#suMail").value.trim(),password:$("#suPw").value});
   btn.disabled=false;if(error){$("#suErr").textContent="Anmeldung fehlgeschlagen – E-Mail/Passwort prüfen";return}
   B=SUPA;await B.start();if(me)enter();else show("login");});
+if(CFG.server==="local"||!CFG.supabaseUrl)$("#devOut").parentElement.classList.add("hide");
 $("#devOut").addEventListener("click",async()=>{if(!sb){toast("Im Demo-Modus nicht nötig");return}if(!twoTap("devout","Nochmal tippen, um das Gerät abzumelden"))return;await sb.auth.signOut();location.reload()});
 
 /* ================= Navigation & login ================= */
@@ -704,7 +716,7 @@ $("#sendBtn").addEventListener("click",async()=>{
   let due=null;if(timing==="15"||timing==="30")due=Date.now()+ +timing*60000;
   if(timing==="x"){const [h,m]=($("#tIn").value||"").split(":").map(Number);if(isNaN(h)){toast("Bitte Uhrzeit wählen");return}const d=new Date();d.setHours(h,m,0,0);due=d.getTime()}
   const now=Date.now(),needsKitchen=cur.lines.some(l=>l.kind!=="drink")||CFG.drinksToKitchen;
-  const o={id:uid(),day:today(),no:Math.max(0,...ORD.map(x=>x.no||0))+1,createdAt:now,staff:me.name,type:cur.type,table:cur.table||null,name:cur.name||"",street:cur.street||"",house:cur.house||"",city:cur.city||"",tel:cur.tel||"",hint:cur.hint||"",payPref:cur.payPref||"",dueAt:due,
+  const o={id:cur.id||(cur.id=uid()),day:today(),no:Math.max(0,...ORD.map(x=>x.no||0))+1,createdAt:now,staff:me.name,type:cur.type,table:cur.table||null,name:cur.name||"",street:cur.street||"",house:cur.house||"",city:cur.city||"",tel:cur.tel||"",hint:cur.hint||"",payPref:cur.payPref||"",dueAt:due,
     needsKitchen,status:needsKitchen?"new":"ready",readyAt:needsKitchen?null:now,
     items:cur.lines.map(l=>({n:l.n,name:l.name,kind:l.kind,cat:l.cat,qty:l.qty,unit:l.unit,opts:l.opts,note:l.note})),total:Math.round(cur.lines.reduce((s,l)=>s+l.qty*l.unit,0)*100)/100};
   const btn=$("#sendBtn");btn.disabled=true;btn.textContent="Wird gesendet …";
