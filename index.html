@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#d25e39">
+<meta name="theme-color" content="#372519">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sapore Orders">
+<meta name="apple-mobile-web-app-title" content="Sapore">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <title>Sapore Italiano Orders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,7 +46,7 @@ input,textarea{font:inherit;color:inherit}
 <!-- DEVICE SETUP (Supabase sign-in, once per device) -->
 <style>
 .center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 18px;text-align:center}
-.logo{font-size:56px;line-height:1}
+.logo{width:112px;height:112px;border-radius:26px;display:block;margin:0 auto;box-shadow:0 10px 30px rgba(55,37,25,.35);object-fit:cover}
 .center h1{font-size:30px;font-weight:800;margin:14px 0 2px;letter-spacing:-.02em;text-wrap:balance}
 .sub{color:var(--mute);font-size:17px;margin:0 0 22px}
 .form{width:100%;max-width:380px;text-align:left}
@@ -58,7 +59,7 @@ input,textarea{font:inherit;color:inherit}
 .err{color:var(--red);font-weight:600;min-height:22px;margin-top:10px;text-align:center}
 </style>
 <section id="setup" class="center hide">
-  <div class="logo">🔐</div>
+  <img class="logo" src="logo.png" alt="Sapore Italiano">
   <h1>Gerät einrichten</h1>
   <p class="sub">Einmalig mit dem Restaurant-Konto anmelden</p>
   <form class="form" id="setupForm">
@@ -93,7 +94,7 @@ input,textarea{font:inherit;color:inherit}
 .hint.bad{color:var(--acc);font-weight:600}
 </style>
 <section id="login" class="center">
-  <div class="logo">🍕</div>
+  <img class="logo" src="logo.png" alt="Sapore Italiano">
   <h1 id="lgName">Pizzeria Sapore Italiano</h1>
   <p class="sub">Mitarbeiter-Anmeldung</p>
   <div class="seg" id="roleSeg"><button data-r="waiter" class="on">Service</button><button data-r="kitchen">Küche</button><button data-r="chef">Chef</button></div>
