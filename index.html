@@ -584,7 +584,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(
   if(a.dataset.act==="logout"){me=null;cur=null;ls.set("sess",null);closeSheet();setRole("waiter");show("login")}});
 
 /* ================= Bottom sheet ================= */
-function openSheet(title,body,foot){$("#shT").textContent=title;$("#shB").innerHTML=body;$("#shF").innerHTML=foot||"";$("#shF").classList.toggle("hide",!foot);$("#shB").scrollTop=0;$("#ov").classList.add("on");$("#sheet").classList.add("on");sheetKind=""}
+function openSheet(title,body,foot){$("#shB").onclick=null;$("#shF").onclick=null;$("#shT").textContent=title;$("#shB").innerHTML=body;$("#shF").innerHTML=foot||"";$("#shF").classList.toggle("hide",!foot);$("#shB").scrollTop=0;$("#ov").classList.add("on");$("#sheet").classList.add("on");sheetKind=""}
 function closeSheet(){$("#ov").classList.remove("on");$("#sheet").classList.remove("on");sheetKind=""}
 let sheetKind="";
 $("#ov").addEventListener("click",closeSheet);
@@ -611,7 +611,7 @@ function wView(v){
   if(v==="now")renderNow();
 }
 $("#wTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)wView(b.dataset.v)});
-document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{const m=b.dataset.mode;if(m==="dine")pickTable();else if(m==="take")takeSheet();else delSheet()}));
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{const m=b.dataset.mode;if(m==="dine")pickTable();else startOrder({type:m})}));
 
 function pickTable(){
   const busy=new Set(ORD.filter(o=>o.type==="dine"&&isOpen(o)).map(o=>o.table));
@@ -622,21 +622,27 @@ const payPick=()=>`<div class="fld"><label>Wie zahlt der Kunde?</label><div clas
 function bindPay(){$("#fPay").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;$("#fPay").querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))}}
 const getPay=()=>$("#fPay .opt.on")?.dataset.v||"bar";
 function need(ids){let ok=true;ids.forEach(id=>{const el=$("#"+id),bad=!el.value.trim();el.style.borderColor=bad?"var(--red)":"";if(bad&&ok){el.focus();ok=false}});if(!ok)toast("Bitte die rot markierten Felder ausfüllen","bad");return ok}
-function takeSheet(){
-  openSheet("🥡 Abholung (Telefon)",`<div class="fld"><label>Name *</label><input id="fName" placeholder="z. B. Rossi" autocomplete="off"></div><div class="fld"><label>Telefon</label><input id="fTel" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div>${payPick()}`,`<button class="primary" id="fGo">Weiter zur Bestellung →</button>`);
-  bindPay();setTimeout(()=>$("#fName").focus(),300);
-  $("#fGo").onclick=()=>{if(!need(["fName"]))return;closeSheet();startOrder({type:"take",name:$("#fName").value.trim(),tel:$("#fTel").value.trim(),payPref:getPay()})};
-}
-function delSheet(){
-  openSheet("🛵 Lieferung (Telefon)",`<div class="fld"><label>Telefon *</label><input id="fTel" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div><div class="fld"><label>Name *</label><input id="fName" placeholder="z. B. Rossi" autocomplete="off"></div><div class="row2"><div class="fld"><label>Straße *</label><input id="fStr" placeholder="z. B. Münsterstraße" autocomplete="off"></div><div class="fld"><label>Hausnr. *</label><input id="fNo" placeholder="12B" autocomplete="off"></div></div><div class="fld"><label>Ort</label><input id="fOrt" value="Senden"></div><div class="fld"><label>Hinweis für den Fahrer</label><input id="fHint" placeholder="z. B. 2. Etage, Klingel Müller" autocomplete="off"></div>${payPick()}`,`<button class="primary" id="fGo">Weiter zur Bestellung →</button>`);
-  bindPay();setTimeout(()=>$("#fTel").focus(),300);
-  $("#fGo").onclick=()=>{if(!need(["fTel","fName","fStr","fNo"]))return;closeSheet();startOrder({type:"del",name:$("#fName").value.trim(),street:$("#fStr").value.trim(),house:$("#fNo").value.trim(),city:$("#fOrt").value.trim()||"Senden",tel:$("#fTel").value.trim(),hint:$("#fHint").value.trim(),payPref:getPay()})};
+const sendLabel=()=>cur.lines.length&&cur.lines.every(l=>l.kind==="drink")&&!CFG.drinksToKitchen?"Speichern 🥤":"An Küche senden 🔔";
+const pv=(id)=>esc(cur[id]||"");
+function custSheet(){
+  const take=cur.type==="take",sum=eur(cur.lines.reduce((s,l)=>s+l.qty*l.unit,0));
+  const body=take?`<p class="desc">Bestellung steht (${sum}). Jetzt noch den Namen für die Abholung.</p><div class="fld"><label>Name *</label><input id="fName" value="${pv("name")}" placeholder="z. B. Rossi" autocomplete="off"></div><div class="fld"><label>Telefon</label><input id="fTel" value="${pv("tel")}" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div>${payPick()}`
+    :`<p class="desc">Bestellung steht (${sum}). Jetzt noch Telefon und Adresse.</p><div class="fld"><label>Telefon *</label><input id="fTel" value="${pv("tel")}" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div><div class="fld"><label>Name *</label><input id="fName" value="${pv("name")}" placeholder="z. B. Rossi" autocomplete="off"></div><div class="row2"><div class="fld"><label>Straße *</label><input id="fStr" value="${pv("street")}" placeholder="z. B. Münsterstraße" autocomplete="off"></div><div class="fld"><label>Hausnr. *</label><input id="fNo" value="${pv("house")}" placeholder="12B" autocomplete="off"></div></div><div class="fld"><label>Ort</label><input id="fOrt" value="${esc(cur.city||"Senden")}"></div><div class="fld"><label>Hinweis für den Fahrer</label><input id="fHint" value="${pv("hint")}" placeholder="z. B. 2. Etage, Klingel Müller" autocomplete="off"></div>${payPick()}`;
+  openSheet(take?"🥡 Abholung – Name":"🛵 Lieferung – Adresse",body,`<button class="btn" data-act="close">← Bestellung ändern</button><button class="primary" id="fGo">${sendLabel()}</button>`);
+  bindPay();if(cur.payPref==="karte")$("#fPay [data-v=karte]").click();
+  setTimeout(()=>$(take?"#fName":"#fTel").focus(),300);
+  $("#fGo").onclick=()=>{
+    if(!need(take?["fName"]:["fTel","fName","fStr","fNo"]))return;
+    cur.name=$("#fName").value.trim();cur.tel=$("#fTel").value.trim();cur.payPref=getPay();
+    if(!take){cur.street=$("#fStr").value.trim();cur.house=$("#fNo").value.trim();cur.city=$("#fOrt").value.trim()||"Senden";cur.hint=$("#fHint").value.trim()}
+    cur.custOk=true;closeSheet();doSend();
+  };
 }
 const contact=o=>o.type==="del"?`<div class="ct">📍 <b>${esc(o.street)} ${esc(o.house)}</b>, ${esc(o.city)}${o.hint?`<br>📝 ${esc(o.hint)}`:""}<br>☎ ${esc(o.tel)} · zahlt ${o.payPref==="karte"?"💳 Karte":"💶 bar"}</div>`:o.type==="take"&&(o.tel||o.payPref)?`<div class="ct">${o.tel?`☎ ${esc(o.tel)} · `:""}zahlt ${o.payPref==="karte"?"💳 Karte":"💶 bar"}</div>`:"";
 function startOrder(info){
   cur={...info,lines:[]};timing="0";kind="food";cat="piz";
   const b=$("#oBadge");b.textContent=TL[info.type];b.className="badge "+info.type;
-  $("#oTitle").innerHTML=info.type==="dine"?`Tisch <b>${info.table}</b> · ${esc(me.name)}`:info.type==="take"?`<b>${esc(info.name||"Abholung")}</b>${info.tel?" · "+esc(info.tel):""}`:`<b>${esc(info.name)}</b> · ${esc(info.street)} ${esc(info.house||"")}`;
+  $("#oTitle").innerHTML=info.type==="dine"?`Tisch <b>${info.table}</b> · ${esc(me.name)}`:`<b>${info.type==="take"?"Name":"Adresse"} kommt am Ende</b> · ${esc(me.name)}`;
   $("#qaIn").value="";renderKind();renderLines();renderTimes();wView("new");
 }
 $("#vOrder").addEventListener("click",e=>{if(e.target.closest("[data-act=change]")){if(cur.lines.length&&!twoTap("leave","Nochmal tippen, um die Bestellung zu verwerfen"))return;cur=null;wView("new")}});
@@ -706,12 +712,13 @@ function renderLines(){
   const L=cur.lines,cnt=L.reduce((s,l)=>s+l.qty,0),tot=L.reduce((s,l)=>s+l.qty*l.unit,0);
   $("#lines").innerHTML=L.length?L.map((l,i)=>`<div class="line"><div class="step"><button data-l="${i}" data-d="-1" aria-label="weniger">−</button><span>${l.qty}</span><button data-l="${i}" data-d="1" aria-label="mehr">+</button></div><button class="ld" data-e="${i}"><b>${l.kind==="drink"?"🥤 ":""}${l.n} · ${esc(l.name)}</b>${l.opts?`<small>${esc(l.opts)}</small>`:""}${l.note?`<small class="note">⚑ ${esc(l.note)}</small>`:""}</button><div class="lp">${eur(l.qty*l.unit)}</div></div>`).join(""):`<div class="empty">Noch nichts bestellt.<br>Nummer eingeben oder Speise antippen.</div>`;
   $("#oCount").textContent=cnt+" Artikel";$("#sCount").textContent=cnt;$("#sTotal").textContent=eur(tot);$("#sendBtn").disabled=!cnt;
-  const onlyDrinks=L.length&&L.every(l=>l.kind==="drink")&&!CFG.drinksToKitchen;$("#sendBtn").textContent=onlyDrinks?"Getränke-Bestellung speichern 🥤":"An Küche senden 🔔";
+  const onlyDrinks=L.length&&L.every(l=>l.kind==="drink")&&!CFG.drinksToKitchen;$("#sendBtn").textContent=cur.type==="take"?"Weiter: Name →":cur.type==="del"?"Weiter: Adresse →":onlyDrinks?"Getränke-Bestellung speichern 🥤":"An Küche senden 🔔";
 }
 $("#lines").addEventListener("click",e=>{const ed=e.target.closest("[data-e]");if(ed){editLine(+ed.dataset.e);return}const b=e.target.closest("[data-l]");if(!b)return;const l=cur.lines[+b.dataset.l];l.qty+= +b.dataset.d;if(l.qty<=0)cur.lines.splice(+b.dataset.l,1);renderLines()});
 function renderTimes(){[...$("#times").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.t===timing));$("#tIn").classList.toggle("hide",timing!=="x")}
 $("#times").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;timing=b.dataset.t;renderTimes();if(timing==="x"){const d=new Date(Date.now()+45*60000);$("#tIn").value=$("#tIn").value||pad2(d.getHours())+":"+pad2(d.getMinutes());$("#tIn").focus()}});
-$("#sendBtn").addEventListener("click",async()=>{
+$("#sendBtn").addEventListener("click",()=>{if(!cur||!cur.lines.length)return;if(cur.type!=="dine")custSheet();else doSend()});
+async function doSend(){
   if(!cur||!cur.lines.length)return;
   let due=null;if(timing==="15"||timing==="30")due=Date.now()+ +timing*60000;
   if(timing==="x"){const [h,m]=($("#tIn").value||"").split(":").map(Number);if(isNaN(h)){toast("Bitte Uhrzeit wählen");return}const d=new Date();d.setHours(h,m,0,0);due=d.getTime()}
@@ -722,7 +729,7 @@ $("#sendBtn").addEventListener("click",async()=>{
   const btn=$("#sendBtn");btn.disabled=true;btn.textContent="Wird gesendet …";
   const ok=await save(()=>B.add(o),needsKitchen?"An die Küche gesendet 🔔":"Getränke gespeichert 🥤");
   if(ok){cur=null;wView("now")}else renderLines();
-});
+}
 
 /* current orders (waiter) */
 function progHtml(o){const s=o.status==="cancelled"?-1:STEP[o.status];const labels=["Küche","Fertig",SERVED[o.type]||"Serviert","Bezahlt"];return`<div class="prog">${labels.map((l,i)=>`<div class="${i<=s?"on":""} ${i===s?"cur":""}">${l}</div>`).join("")}</div>`}
