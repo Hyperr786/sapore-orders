@@ -470,7 +470,7 @@ const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal,SAU=OPT.pastaSauces||[],SAUP=+
 const NOTES_F=["extra scharf"];
 const PASTA_OHNE=OPT.pastaOhne||[];
 const ohneChips=it=>{if(!it||it.kind==="drink")return[];const l=(it.ohne||[]).slice();if(it.c==="pas")PASTA_OHNE.forEach(x=>{if(!l.includes(x))l.push(x)});return l.map(x=>"ohne "+x)};
-const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?NOTES_D:it.c==="piz"?["knusprig","extra scharf"]:NOTES_F;
+const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?NOTES_D:it.c==="des"?[]:it.c==="piz"?["knusprig","extra scharf"]:NOTES_F;
 const allNotes=it=>ohneChips(it).concat(it&&it.kind!=="drink"?["⚠ ALLERGIE"]:[]).concat(extraNotes(it));
 const NOTES_D=["mit Eis","ohne Eis","mit Zitrone","Strohhalm"];
 
@@ -698,7 +698,7 @@ function custom(it){
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage (inklusive)");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
   const oc=ohneChips(it);if(it.kind!=="drink")body+=row("nt",oc.concat(["⚠ ALLERGIE"]).map(n=>[n]),oc.length?"➖ Belag entfernen (z. B. Allergie)":"➖ Allergie / Besonderheit");
-  body+=row("nt",extraNotes(it).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis, z. B. ohne Nüsse …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
+  body+=(extraNotes(it).length?row("nt",extraNotes(it).map(n=>[n]),"Hinweis"):"")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis, z. B. ohne Nüsse …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
   openSheet((it.kind==="drink"?"🥤 ":"")+it.n+" · "+it.name,body,`<button class="primary" id="cAdd"></button>`);
   const unit=()=>{let p=sizes.length?sizes[st.size][1]:it.p;if(isPizza&&st.pz)p-=OPT.pizzaSmallDiscount;if(isSal&&st.small)p-=OPT.saladSmallDiscount;p+=st.sauces.length*SAUP;st.extras.forEach(x=>p+=isBlech?OPT.blechExtraPrice:PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice);return p};
   const isOn=(k,v,i)=>k==="size"?st.size===i:k==="choice"?st.choice===v:k==="pz"?st.pz===i:k==="ex"?st.extras.includes(v):k==="sau"?st.sauces.includes(v):k==="dress"?st.dress===v:k==="small"?st.small===(i===1):k==="side"?st.side===v:k==="cook"?st.cook===v:k==="nt"?st.notes.includes(v):false;
