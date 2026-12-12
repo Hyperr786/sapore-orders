@@ -493,6 +493,7 @@ ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;l
 .sb{overflow-y:auto;padding:18px 20px}
 .sf{padding:14px 20px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
 .sf .primary,.sf .btn{flex:1}
+.sf:has(.tipf){flex-wrap:wrap}.tipf.ft{flex:1 0 100%;display:flex;align-items:center;gap:12px}.tipf.ft label{font-weight:800;white-space:nowrap;font-size:16px}.tipf.ft input{flex:1;min-width:0;height:48px}
 .tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:12px}
 .tables button{aspect-ratio:1;border:1.5px solid var(--line);border-radius:16px;font-size:24px;font-weight:800;position:relative;background:var(--card)}
 .tables button.busy{border-color:var(--blue);background:var(--blueSoft);color:var(--blue)}
@@ -1027,11 +1028,12 @@ function paySheet(o){
     const sel=group.filter(x=>chosen.has(x.id)),sum=sel.reduce((s,x)=>s+x.total,0);
     const agg=new Map();sel.forEach(x=>x.items.forEach(i=>{const k=i.name+"|"+i.opts+"|"+i.unit;const a=agg.get(k)||{...i,qty:0};a.qty+=i.qty;agg.set(k,a)}));
     $("#shB").innerHTML=(group.length>1?`<p class="lbl">Bestellungen von ${esc(who(o))}</p>`+group.map(x=>`<button class="pick ${chosen.has(x.id)?"on":""}" data-g="${esc(x.id)}"><i>${chosen.has(x.id)?"✓":""}</i><span><b>#${esc(x.no)} · ${hm(x.createdAt)}</b><small>${esc(STL[x.status])} · ${x.items.reduce((s,i)=>s+i.qty,0)} Artikel</small></span><b>${eur(x.total)}</b></button>`).join(""):"")+
-      `<p class="lbl" style="margin-top:14px">Rechnung</p><ul class="bill">${[...agg.values()].map(i=>`<li><span>${i.qty}×</span><span>${esc(i.name)}${i.opts?` <small style="color:var(--mute)">(${esc(i.opts)})</small>`:""}</span><b>${eur(i.qty*i.unit)}</b></li>`).join("")}</ul><div class="bigsum"><span>Gesamt</span><span>${eur(sum)}</span></div><div class="fld tipf"><label for="pTip">💰 Trinkgeld (optional)</label><input id="pTip" inputmode="decimal" autocomplete="off" placeholder="z. B. 2,00" value="${esc(tipV)}"></div>`;
-    $("#pTip").oninput=e=>{tipV=e.target.value};
+      `<p class="lbl" style="margin-top:14px">Rechnung</p><ul class="bill">${[...agg.values()].map(i=>`<li><span>${i.qty}×</span><span>${esc(i.name)}${i.opts?` <small style="color:var(--mute)">(${esc(i.opts)})</small>`:""}</span><b>${eur(i.qty*i.unit)}</b></li>`).join("")}</ul><div class="bigsum"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
     $("#shF").querySelectorAll("button").forEach(b=>b.disabled=!sel.length);
   };
-  openSheet("Bezahlung · "+who(o),"",o.type==="del"?`<button class="btn g" data-m="bar">💶 Bar bezahlt</button>`:o.payPref==="karte"?`<button class="btn" data-m="bar">💶 Bar bezahlt</button><button class="btn a" data-m="karte">💳 Karte bezahlt</button>`:`<button class="btn g" data-m="bar">💶 Bar bezahlt</button><button class="btn" data-m="karte">💳 Karte bezahlt</button>`);
+  const TIPF=`<div class="tipf ft"><label for="pTip">💰 Trinkgeld</label><input id="pTip" inputmode="decimal" autocomplete="off" placeholder="optional, z. B. 2,00"></div>`;
+  openSheet("Bezahlung · "+who(o),"",TIPF+(o.type==="del"?`<button class="btn g" data-m="bar">💶 Bar bezahlt</button>`:o.payPref==="karte"?`<button class="btn" data-m="bar">💶 Bar bezahlt</button><button class="btn a" data-m="karte">💳 Karte bezahlt</button>`:`<button class="btn g" data-m="bar">💶 Bar bezahlt</button><button class="btn" data-m="karte">💳 Karte bezahlt</button>`));
+  $("#pTip").oninput=e=>{tipV=e.target.value};
   $("#shB").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const id=b.dataset.g;chosen.has(id)?chosen.delete(id):chosen.add(id);draw()};
   $("#shF").onclick=async e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#shF").querySelectorAll("button").forEach(x=>x.disabled=true);
     const tip=tipV.trim()?num(tipV):0;if(!(tip>=0)){toast("Trinkgeld bitte als Betrag eingeben, z. B. 2,00","bad");$("#shF").querySelectorAll("button").forEach(x=>x.disabled=false);return}
