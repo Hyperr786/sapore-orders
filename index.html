@@ -327,7 +327,9 @@ ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;l
 .tki .tx{flex:1}.tki .tx b{font-size:18px}.tki .tx small{display:block;color:var(--mute);font-size:14px}
 .tki .nt,.oc .nt{display:inline-block;margin-right:4px;}
 .nt.no{background:light-dark(#fde8e8,#3a1616)!important;color:#c62828!important;font-weight:800;padding:2px 8px;border-radius:8px}
-.nt.al{background:#c62828!important;color:#fff!important;font-weight:800;padding:2px 8px;border-radius:8px}
+.nt.al{background:#c62828!important;color:#fff!important;font-weight:900;padding:3px 9px;border-radius:8px}
+.tki .nt.al{font-size:16px;font-weight:900}.nt.al b{font-weight:900;text-decoration:underline}
+.algf label{color:#c62828!important;font-weight:800}.algf input{width:100%;height:48px;border:2px solid #c62828;border-radius:12px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}.algf input::placeholder{color:#c62828;opacity:.55}
 .tk.alg{border:2px solid #c62828}.algbar{background:#c62828;color:#fff;font-weight:800;padding:6px 14px;font-size:15px}
 .tki .nt{display:inline-block;margin-top:4px;background:var(--accSoft);color:var(--acc);font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}
 .tkd{padding:0 14px 8px;font-size:13px;color:var(--mute)}
@@ -801,7 +803,11 @@ const STL={new:"In der Küche",cook:"In der Küche",ready:"Fertig – abholen!",
 const STEP={new:0,cook:0,ready:1,served:2,paid:3};
 const who=o=>o.type==="dine"?"Tisch "+o.table:o.type==="take"?"Abholung"+(o.name?" · "+o.name:""):"Lieferung · "+o.name;
 const kitchenItems=o=>(o.items||[]).filter(i=>i.kind!=="drink"||CFG.drinksToKitchen);
-const noteHtml=n=>n?n.split(", ").map(p=>p==="⚠ ALLERGIE"?`<span class="nt al">⚠ ALLERGIE</span>`:/^ohne /i.test(p)?`<span class="nt no">✕ ${esc(p)}</span>`:`<span class="nt">⚑ ${esc(p)}</span>`).join(" "):"";
+/* Allergien: als "⚠ ALLERGIE: Nüsse / Laktose" im Hinweis gespeichert (Komma trennt sonst die Hinweise) */
+const algClean=t=>String(t||"").trim().replace(/\s*[,;]\s*/g," / ").replace(/\s{2,}/g," ");
+const algOf=parts=>{const p=parts.find(x=>x.startsWith("⚠ ALLERGIE:"));return p?p.slice(11).trim():""};
+const withAlg=(parts,txt)=>{const t=algClean(txt);const rest=parts.filter(x=>x!=="⚠ ALLERGIE"&&!x.startsWith("⚠ ALLERGIE:"));const had=parts.includes("⚠ ALLERGIE");return t?["⚠ ALLERGIE: "+t].concat(rest):had?["⚠ ALLERGIE"].concat(rest):rest};
+const noteHtml=n=>n?n.split(", ").map(p=>p==="⚠ ALLERGIE"?`<span class="nt al">⚠ ALLERGIE</span>`:p.startsWith("⚠ ALLERGIE:")?`<span class="nt al">⚠ ALLERGIE: <b>${esc(p.slice(11).trim())}</b></span>`:/^ohne /i.test(p)?`<span class="nt no">✕ ${esc(p)}</span>`:`<span class="nt">⚑ ${esc(p)}</span>`).join(" "):"";
 const hasAllergy=o=>(o.items||[]).some(i=>(i.note||"").includes("⚠ ALLERGIE"));
 const itemsHtml=o=>(o.items||[]).map(i=>`<li><b>${esc(i.qty)}×</b> ${esc(i.name)}${i.opts?` <small>(${esc(i.opts)})</small>`:""}${i.note?" "+noteHtml(i.note):""}</li>`).join("");
 const isOpen=o=>o.status!=="paid"&&o.status!=="cancelled";
@@ -920,7 +926,7 @@ function custom(it){
   if(isSal)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage (inklusive)");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
-  const oc=ohneChips(it);if(it.kind!=="drink"&&it.c!=="des")body+=row("nt",oc.concat(["⚠ ALLERGIE"]).map(n=>[n]),oc.length?"➖ Belag entfernen (z. B. Allergie)":"➖ Allergie / Besonderheit");
+  const oc=ohneChips(it);if(it.kind!=="drink"&&it.c!=="des")body+=row("nt",oc.concat(["⚠ ALLERGIE"]).map(n=>[n]),oc.length?"➖ Belag entfernen (z. B. Allergie)":"➖ Allergie / Besonderheit")+`<div class="fld algf"><label for="cAlg">⚠ Allergien direkt eintragen</label><input id="cAlg" autocomplete="off" placeholder="z. B. Nüsse, Laktose, Gluten"></div>`;
   body+=(extraNotes(it).length?row("nt",extraNotes(it).map(n=>[n]),"Hinweis"):"")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis, z. B. ohne Nüsse …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
   openSheet((it.kind==="drink"?"🥤 ":"")+it.n+" · "+it.name,body,`<button class="primary" id="cAdd"></button>`);
   const unit=()=>{let p=sizes.length?sizes[st.size][1]:it.p;if(isPizza&&st.pz)p-=OPT.pizzaSmallDiscount;if(isSal&&st.small)p-=OPT.saladSmallDiscount;p+=st.sauces.length*SAUP;st.extras.forEach(x=>p+=isBlech?OPT.blechExtraPrice:PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice);return p};
@@ -934,18 +940,19 @@ function custom(it){
     sync()};
   $("#cAdd").onclick=()=>{
     const o=[];if(sizes.length)o.push(sizes[st.size][0]);if(it.choice)o.push(st.choice);if(isPizza&&st.pz)o.push(OPT.pizzaSmallLabel);if(st.sauces.length)o.push("Soße: "+st.sauces.join(", "));if(st.extras.length)o.push("+ "+st.extras.join(", "));if(isSal){o.push(st.dress);if(st.small)o.push("klein")}if(isFis)o.push("Beilage: "+st.side);if(isSteak)o.push(st.cook);
-    const free=$("#cFree").value.trim();closeSheet();addLine(it,st.qty,o.join(" · "),unit(),st.notes.concat(free?[free]:[]).join(", "),sizes.length?sizes[st.size][1]:it.p);$("#qaIn").value="";qaUpdate();
+    const free=$("#cFree").value.trim(),alg=$("#cAlg")?$("#cAlg").value:"";closeSheet();addLine(it,st.qty,o.join(" · "),unit(),withAlg(st.notes,alg).concat(free?[free]:[]).join(", "),sizes.length?sizes[st.size][1]:it.p);$("#qaIn").value="";qaUpdate();
   };
   sync();
 }
 /* edit an order line */
 function editLine(i){
   const l=cur.lines[i],notes=l.ik?allNotes(BYK.get(l.ik)):(l.kind==="drink"?NOTES_D:NOTES_F);let q=l.qty,nt=l.note?l.note.split(", "):[];
-  openSheet(l.n+" · "+l.name,`${l.opts?`<p class="desc">${esc(l.opts)}</p>`:""}<div class="fld"><label>Hinweis</label><div class="opts">${notes.map(n=>`<button class="opt" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div></div><div class="fld"><textarea id="eFree" placeholder="Eigener Hinweis …">${esc(nt.filter(n=>!notes.includes(n)).join(", "))}</textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="eQ"></span><button data-q="1">+</button></div></div>`,`<button class="btn warn" id="eDel">Entfernen</button><button class="primary" id="eOk">Speichern</button>`);
+  const algOk=notes.includes("⚠ ALLERGIE"),alg0=algOf(nt);if(alg0)nt=nt.filter(x=>!x.startsWith("⚠ ALLERGIE:"));
+  openSheet(l.n+" · "+l.name,`${l.opts?`<p class="desc">${esc(l.opts)}</p>`:""}<div class="fld"><label>Hinweis</label><div class="opts">${notes.map(n=>`<button class="opt" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>${algOk?`<div class="fld algf"><label for="eAlg">⚠ Allergien direkt eintragen</label><input id="eAlg" autocomplete="off" value="${esc(alg0)}" placeholder="z. B. Nüsse, Laktose, Gluten"></div>`:""}<div class="fld"><textarea id="eFree" placeholder="Eigener Hinweis …">${esc(nt.filter(n=>!notes.includes(n)).join(", "))}</textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="eQ"></span><button data-q="1">+</button></div></div>`,`<button class="btn warn" id="eDel">Entfernen</button><button class="primary" id="eOk">Speichern</button>`);
   const sync=()=>{$("#eQ").textContent=q;$("#shB").querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",nt.includes(o.dataset.v)))};
   $("#shB").onclick=e=>{const o=e.target.closest(".opt"),b=e.target.closest("[data-q]");if(b)q=Math.max(1,Math.min(99,q+ +b.dataset.q));if(o){const v=o.dataset.v,j=nt.indexOf(v);j<0?nt.push(v):nt.splice(j,1)}sync()};
   $("#eDel").onclick=()=>{cur.lines.splice(i,1);closeSheet();renderLines()};
-  $("#eOk").onclick=()=>{const free=$("#eFree").value.trim();l.qty=q;l.note=nt.filter(n=>notes.includes(n)).concat(free?[free]:[]).join(", ");l.key=l.name+"|"+l.opts+"|"+l.note+"|"+Math.random();closeSheet();renderLines()};
+  $("#eOk").onclick=()=>{const free=$("#eFree").value.trim();l.qty=q;l.note=withAlg(nt.filter(n=>notes.includes(n)),$("#eAlg")?$("#eAlg").value:"").concat(free?[free]:[]).join(", ");l.key=l.name+"|"+l.opts+"|"+l.note+"|"+Math.random();closeSheet();renderLines()};
   sync();
 }
 function renderLines(){
@@ -1208,7 +1215,7 @@ function openKitchen(){show("kitchen");renderKitchen();syncSnd();syncWake();keep
 function ticket(o){
   const age=(Date.now()-o.createdAt)/60000,ac2=age>25?"l":age>15?"w":"",ki=kitchenItems(o);
   const head=o.type==="dine"?`<b>Tisch ${esc(o.table)}</b><span>Im Haus</span>`:o.type==="take"?`<b>${esc(o.name||"Abholung")}</b><span>Abholung</span>`:`<b>${esc(o.name)}</b><span>Lieferung</span>`;
-  return`<div class="tk ${fresh.has(o.id)?"fresh":""} ${hasAllergy(o)?"alg":""}"><div class="tkh ${esc(o.type)}">${head}</div>${hasAllergy(o)?`<div class="algbar">⚠ ALLERGIE – Hinweise genau beachten</div>`:""}<div class="tkm"><span>#${esc(o.no)} · ${hm(o.createdAt)}</span><span class="age ${ac2}">${ago(o.createdAt)}</span></div>
+  return`<div class="tk ${fresh.has(o.id)?"fresh":""} ${hasAllergy(o)?"alg":""}"><div class="tkh ${esc(o.type)}">${head}</div>${hasAllergy(o)?`<div class="algbar">⚠ ALLERGIE${(()=>{const a=[...new Set((o.items||[]).map(i=>algOf((i.note||"").split(", "))).filter(Boolean))];return a.length?": "+esc(a.join(" · ")):""})()} – Hinweise genau beachten</div>`:""}<div class="tkm"><span>#${esc(o.no)} · ${hm(o.createdAt)}</span><span class="age ${ac2}">${ago(o.createdAt)}</span></div>
   ${o.dueAt?`<div class="due">🕒 Fertig für ${hm(o.dueAt)}</div>`:""}
   <ul class="tki">${ki.map(i=>`<li><span class="q">${esc(i.qty)}×</span><div class="tx"><b>${esc(i.n)} ${esc(i.name)}</b>${i.opts?`<small>${esc(i.opts)}</small>`:""}${i.note?`<div>${noteHtml(i.note)}</div>`:""}</div></li>`).join("")}</ul>
   <div class="tka"><button class="btn g big" data-done="${esc(o.id)}">✓ Fertig</button></div></div>`;
