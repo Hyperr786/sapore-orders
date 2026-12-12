@@ -11,7 +11,7 @@ window.MENU = {
   // Optionen, die beim Bestellen abgefragt werden
   options: {
     pizzaSmallLabel: "Ø 24 cm", pizzaSmallDiscount: 1.0,          // Pizza auch in 24 cm je 1,00 € weniger
-    extrasPremium: ["Parmaschinken","Gamberetti","Hähnchen"], extrasPremiumPrice: 3.0,
+    extrasPremium: ["Parmaschinken","Gamberetti","Hähnchen","Lachs"], extrasPremiumPrice: 3.0,
     extrasNormal: ["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch","Thunfisch","Ananas","Mozzarella","Spinat","Rucola","Ei","Artischocken","Broccoli","Krabben"], extrasNormalPrice: 1.7,
     blechExtraPrice: 5.5,                                          // Pizzablech: jede weitere Zutat
     dressings: ["Joghurt","Cocktail","Essig-Öl"], saladSmallDiscount: 1.0,
