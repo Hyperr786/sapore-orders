@@ -465,7 +465,7 @@ MN.food.forEach((a,i)=>ITEMS.push({k:"f"+i,n:a[0],kind:"food",c:a[1],name:a[2],p
 MN.drinks.forEach((a,i)=>{const s=Array.isArray(a[3])?a[3]:null;ITEMS.push({k:"d"+i,n:a[0],kind:"drink",c:a[1],name:a[2],p:s?s[0][1]:a[3],sizes:s,d:a[4]||"",choice:a[5]||null})});
 (MN.deliveryOnly||[]).forEach(([n,label,price])=>{const it=ITEMS.find(i=>i.kind==="drink"&&i.c==="soft"&&i.n===n);if(it)(it.delSizes=it.delSizes||[]).push([label,typeof price==="number"&&price>0?price:null])});
 const BYK=new Map(ITEMS.map(i=>[i.k,i]));
-const OPT=Object.assign({pizzaSmallLabel:"Ø 24 cm",pizzaSmallDiscount:1,extrasPremium:["Parmaschinken","Gamberetti","Hähnchen"],extrasPremiumPrice:3,extrasNormal:["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch"],extrasNormalPrice:1.7,blechExtraPrice:5.5,dressings:["Joghurt","Cocktail","Essig-Öl"],saladSmallDiscount:1,fishSides:["Nudeln","Salat","Gemüse"],steakCooking:["Blutig","Medium","Durch"]},MN.options||{});
+const OPT=Object.assign({pizzaSmallLabel:"Ø 24 cm",pizzaSmallDiscount:1,extrasPremium:["Parmaschinken","Gamberetti","Hähnchen"],extrasPremiumPrice:3,extrasNormal:["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch"],extrasNormalPrice:1.7,blechExtraPrice:5.5,dressings:["Joghurt","Cocktail","Essig-Öl"],saladSmallDiscount:1,fishSides:["Pasta","Salat","gegrilltes Gemüse"],steakCooking:["Blutig","Medium","Durch"]},MN.options||{});
 const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal,SAU=OPT.pastaSauces||[],SAUP=+OPT.pastaSaucePrice||0;
 const NOTES_F=["extra scharf"];
 const PASTA_OHNE=OPT.pastaOhne||[];
@@ -684,7 +684,7 @@ function addLine(it,qty,opts,unit,note){
 function custom(it){
   const sizes=(it.sizes||[]).concat(cur&&cur.type==="del"&&it.delSizes?it.delSizes:[]);
   const st={sauces:[],qty:1,size:0,choice:it.choice?it.choice[1][0]:"",pz:0,extras:[],dress:OPT.dressings[0],small:false,side:OPT.fishSides[0],cook:OPT.steakCooking[Math.floor(OPT.steakCooking.length/2)]||"",notes:[]};
-  const isBlech=it.flag==="blech",isPizza=it.c==="piz"&&!isBlech,isPasta=it.c==="pas",isSal=it.c==="sal",isFis=it.c==="fis",isSteak=it.flag==="steak";
+  const isBlech=it.flag==="blech",isPizza=it.c==="piz"&&!isBlech,isPasta=it.c==="pas",isSal=it.c==="sal",isFis=it.c==="fis"||it.c==="fle",isSteak=it.flag==="steak";
   const row=(key,arr,label)=>`<div class="fld"><label>${label}</label><div class="opts" data-g="${key}">${arr.map((a,i)=>`<button class="opt" data-v="${esc(a[0])}" data-i="${i}">${esc(a[0])}${a[1]?` <small>${a[1]}</small>`:""}</button>`).join("")}</div></div>`;
   let body=`<p class="desc">${esc(it.d)}${it.d?" · ":""}${priceLabel(it)}</p>`;
   if(sizes.length)body+=row("size",sizes.map(s=>[s[0],s[1]==null?"Preis fehlt":eur(s[1])]),"Größe");
@@ -695,7 +695,7 @@ function custom(it){
   if(isBlech)body+=row("ex",PREM.concat(TOP).map(x=>[x,"+"+eur(OPT.blechExtraPrice)]),"Weitere Zutaten");
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
   if(isSal)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
-  if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage");
+  if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage (inklusive)");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
   const oc=ohneChips(it);if(it.kind!=="drink")body+=row("nt",oc.concat(["⚠ ALLERGIE"]).map(n=>[n]),oc.length?"➖ Belag entfernen (z. B. Allergie)":"➖ Allergie / Besonderheit");
   body+=row("nt",extraNotes(it).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis, z. B. ohne Nüsse …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;

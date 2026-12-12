@@ -18,7 +18,7 @@ window.MENU = {
     pastaSaucePrice: 0,                                            // ← Aufpreis je Soße (0 = ohne Aufpreis), z. B. 1.0                                          // Pizzablech: jede weitere Zutat
     pastaOhne: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // bei ALLEN Pasta-Gerichten als "ohne …"-Knopf
     dressings: ["Joghurt","Cocktail","Essig-Öl","Balsamico"], saladSmallDiscount: 1.0,
-    fishSides: ["Nudeln","Salat","Gemüse"],
+    fishSides: ["Pasta","Salat","gegrilltes Gemüse"],  // Beilage bei allen Fisch- UND Fleischgerichten (im Preis enthalten)
     steakCooking: ["Blutig","Medium","Durch"]
   },
 
