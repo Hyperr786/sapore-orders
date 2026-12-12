@@ -412,6 +412,7 @@ ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;l
     <div id="ctMenu" class="hide">
       <h2>📋 Karte bearbeiten</h2>
       <p class="lead">Namen, Preise und Größen ändern – gilt sofort auf allen Geräten</p>
+      <div class="panel" id="cmOpts" style="margin-bottom:16px"></div>
       <input class="srch" id="cmQ" placeholder="Nummer oder Name, z. B. 26 oder Margherita" autocomplete="off">
       <div class="hf" id="cmF"><button class="opt on" data-f="food">🍕 Speisen</button><button class="opt" data-f="drink">🥤 Getränke</button><button class="opt" data-f="changed">✎ Geändert</button><button class="opt" data-f="deleted">🗑 Gelöscht</button></div>
       <div class="cml" id="cmList"></div>
@@ -541,10 +542,11 @@ MN.drinks.forEach((a,i)=>{const s=Array.isArray(a[3])?a[3]:null;ITEMS.push({k:"d
 (MN.deliveryOnly||[]).forEach(([n,label,price])=>{const it=ITEMS.find(i=>i.kind==="drink"&&i.c==="soft"&&i.n===n);if(it)(it.delSizes=it.delSizes||[]).push([label,typeof price==="number"&&price>0?price:null])});
 const BYK=new Map(ITEMS.map(i=>[i.k,i]));
 /* feste Artikel-ID (Art-Kategorie-Nummer) + Original aus menu.js, damit Chef-Änderungen darauf aufsetzen */
-ITEMS.forEach(i=>{i.sid=(i.kind==="food"?"f":"d")+"-"+i.c+"-"+i.n;i.orig={name:i.name,p:i.p,sizes:i.sizes?i.sizes.map(x=>x.slice()):null,d:i.d}});
+ITEMS.forEach(i=>{i.sid=(i.kind==="food"?"f":"d")+"-"+i.c+"-"+i.n;i.orig={name:i.name,p:i.p,sizes:i.sizes?i.sizes.map(x=>x.slice()):null,d:i.d,del:i.delSizes?i.delSizes.map(x=>x.slice()):null}});
 const BYSID=new Map(ITEMS.map(i=>[i.sid,i]));
 const OPT=Object.assign({pizzaSmallLabel:"Ø 24 cm",pizzaSmallDiscount:1,extrasPremium:["Parmaschinken","Gamberetti","Hähnchen"],extrasPremiumPrice:3,extrasNormal:["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch"],extrasNormalPrice:1.7,blechExtraPrice:5.5,dressings:["Joghurt","Cocktail","Essig-Öl"],saladSmallDiscount:1,fishSides:["Pasta","Salat","gegrilltes Gemüse"],steakCooking:["Blutig","Medium","Durch"]},MN.options||{});
-const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal,SAU=OPT.pastaSauces||[],SAUP=+OPT.pastaSaucePrice||0;
+const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal,SAU=OPT.pastaSauces||[],SAUP0=+OPT.pastaSaucePrice||0;let SAUP=SAUP0;
+const SOUPX=(OPT.soupExtras||PREM.concat(TOP)).filter(x=>PREM.includes(x)||TOP.includes(x));
 const NOTES_F=["extra scharf"];
 const PASTA_OHNE=OPT.pastaOhne||[];
 const ohneChips=it=>{if(!it||it.kind==="drink")return[];const l=(it.ohne||[]).slice();if(it.c==="pas")PASTA_OHNE.forEach(x=>{if(!l.includes(x))l.push(x)});return l.map(x=>"ohne "+x)};
@@ -717,18 +719,23 @@ const num=v=>{const x=parseFloat(String(v||"").replace(/\s|€/g,"").replace(","
 const numIn=x=>x==null?"":String(x.toFixed(2)).replace(".",",");
 
 /* --- Karte: Chef-Änderungen über menu.js legen --- */
-let MENU_OV={};
-function applyMenu(){const r=APPD.get("menu");MENU_OV=(r&&r.data&&r.data.items)||{};
+let MENU_OV={},MENU_OPTS={};
+function applyMenu(){const r=APPD.get("menu");MENU_OV=(r&&r.data&&r.data.items)||{};MENU_OPTS=(r&&r.data&&r.data.opts)||{};
+  SAUP=typeof MENU_OPTS.pastaSaucePrice==="number"?MENU_OPTS.pastaSaucePrice:SAUP0;
+  ITEMS.forEach(i=>{if(i.orig.del){const dp=(MENU_OPTS.del||{})[i.sid];i.delSizes=i.orig.del.map(x=>[x[0],typeof dp==="number"&&dp>0?dp:x[1]])}});
   ITEMS.forEach(i=>{const o=MENU_OV[i.sid]||{};i.name=o.name||i.orig.name;i.d=o.d!=null?o.d:i.orig.d;
     i.sizes=o.single?null:o.sizes?o.sizes.map(x=>x.slice()):(i.orig.sizes?i.orig.sizes.map(x=>x.slice()):null);
     i.p=i.sizes?i.sizes[0][1]:(typeof o.p==="number"?o.p:i.orig.p);i.deleted=!!o.deleted;i.changed=!!(o.name||o.p!=null||o.sizes||o.single||o.d!=null)});
   try{if(me&&me.role==="waiter"&&cur){renderItems();renderFav();qaUpdate()}}catch(e){}}
 async function setOv(sid,ov,msg){const prev=MENU_OV[sid]?JSON.parse(JSON.stringify(MENU_OV[sid])):null;const items=Object.assign({},MENU_OV);
   if(ov&&Object.keys(ov).length)items[sid]=ov;else delete items[sid];
-  const ok=await save(()=>adPut("menu","menu",{items,updatedAt:Date.now()}));
+  const ok=await save(()=>adPut("menu","menu",{items,opts:MENU_OPTS,updatedAt:Date.now()}));
   if(ok&&msg)undoBar(msg,()=>setOv(sid,prev,null).then(o=>{if(o)toast("Rückgängig gemacht","ok")}));else if(!ok&&adMissing)toast("Datenbank-Update fehlt (setup.sql)","bad");
   return ok}
 
+async function setMenuOpts(opts,msg){const prev=JSON.parse(JSON.stringify(MENU_OPTS));
+  const ok=await save(()=>adPut("menu","menu",{items:MENU_OV,opts,updatedAt:Date.now()}));
+  if(ok&&msg)undoBar(msg,()=>setMenuOpts(prev,null).then(o=>{if(o)toast("Rückgängig gemacht","ok")}));return ok}
 /* --- Stammkunden --- */
 const custs=()=>[...APPD.values()].filter(r=>r.kind==="customer").map(r=>Object.assign({},r.data,{id:r.id}));
 const custById=id=>custs().find(t=>t.id===id);
@@ -909,7 +916,7 @@ function custom(it){
   if(isPasta)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isBlech)body+=row("ex",PREM.concat(TOP).map(x=>[x,"+"+eur(OPT.blechExtraPrice)]),"Weitere Zutaten");
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
-  if(it.c==="sup")body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
+  if(it.c==="sup")body+=row("ex",SOUPX.map(x=>[x,"+"+eur(PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice)]),"Extra Belag");
   if(isSal)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage (inklusive)");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
@@ -1141,7 +1148,15 @@ $("#ccList").addEventListener("click",async e=>{const s=e.target.closest("[data-
   if(d){const t=custById(d.dataset.cd);if(t)delTpl(t)}});
 /* Karte */
 const catName=i=>(MN.foodCats.concat(MN.drinkCats).find(c=>c[0]===i.c)||[,""])[1];
-function renderChefMenu(){if(!me||me.role!=="chef")return;
+function renderMenuOpts(){const el=$("#cmOpts");if(!el)return;const dels=ITEMS.filter(i=>i.orig.del);
+  el.innerHTML=`<h3>Aufpreise & Lieferflaschen</h3><div class="szr" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><label style="align-self:center;font-weight:700">Soße zu Pasta (je Soße)</label><input id="oSau" inputmode="decimal" value="${esc(numIn(SAUP))}" aria-label="Aufpreis Soße"></div>
+    ${dels.map(i=>`<div class="szr" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><label style="align-self:center;font-weight:700">${i.n} · ${esc(i.name)} – ${esc(i.delSizes[0][0])} (nur Lieferung)</label><input data-dp="${i.sid}" inputmode="decimal" value="${esc(i.delSizes[0][1]==null?"":numIn(i.delSizes[0][1]))}" placeholder="Preis" aria-label="Preis ${esc(i.name)} 1 l"></div>`).join("")}
+    <p class="legend">0 bei der Soße = ohne Aufpreis. Lieferflaschen werden nur bei Lieferung angeboten (nur Barzahlung).</p><button class="btn primary" id="oSave" style="background:var(--acc);border-color:var(--acc);color:#fff">Aufpreise speichern</button>`}
+$("#cmOpts").addEventListener("click",async e=>{if(!e.target.closest("#oSave"))return;if(adMissing){toast("Datenbank-Update fehlt (setup.sql)","bad");return}
+  const sp=num($("#oSau").value||"0");if(!(sp>=0)){toast("Bitte gültigen Soßen-Aufpreis eingeben, z. B. 0 oder 1,00","bad");return}
+  const del={};for(const inp of $("#cmOpts").querySelectorAll("[data-dp]")){const v=num(inp.value);if(!(v>0)){toast("Bitte für jede Lieferflasche einen gültigen Preis eingeben","bad");inp.focus();return}del[inp.dataset.dp]=v}
+  const ok=await setMenuOpts(Object.assign({},MENU_OPTS,{pastaSaucePrice:sp,del}),"Aufpreise gespeichert");if(ok)renderMenuOpts()});
+function renderChefMenu(){if(!me||me.role!=="chef")return;renderMenuOpts();
   const q=($("#cmQ").value||"").trim().toLowerCase(),qn=+q;
   [...$("#cmF").children].forEach(b=>b.classList.toggle("on",b.dataset.f===cmF));
   const list=ITEMS.filter(i=>cmF==="deleted"?i.deleted:cmF==="changed"?(i.changed&&!i.deleted):(i.kind===cmF&&!i.deleted)).filter(i=>!q||(qn?i.n===qn:i.name.toLowerCase().includes(q)||i.orig.name.toLowerCase().includes(q)));

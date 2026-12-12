@@ -23,6 +23,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12p-vor-wachhalten` | Küche: Bildschirm wach halten (Wake Lock + Ersatz-Video), Ton zuverlässiger (weckt sich selbst), Hilfe-Fenster „☀ Bildschirm“ |
 | `speicherpunkt/2026-12-12q-vor-stammkunden-karte` | Stammkunden-Vorlagen (Antippen = bestellen, gedrückt halten = anpassen, Rechte Kellner/Chef, Einverständnis), Chef-Kartenpflege (Suche, Bearbeiten mit Größen, Löschen mit Bestätigung + Rückgängig), Favoriten-Leiste; neue Tabelle `app_data` (update-stammdaten.sql) |
 | `speicherpunkt/2026-12-12r-vor-vorlagen-preise` | Stammkunden-Vorlagen: Knopf zeigt aktuellen Preis und Namen, nachträgliche Größen → Standardgröße, Hinweis „weicht ab“ auch bei fehlenden Artikeln |
+| `speicherpunkt/2026-12-12s-vor-preise-suppen` | 1-l-Flaschen freigeschaltet (Annahme 4,50 €, nur Lieferung/Bar), Chef kann Soßen-Aufpreis und 1-l-Preise im Reiter „Karte“ ändern, eigene kurze Suppen-Extraliste, Ramazzotti 4,50 € bestätigt |
 
 ## Zurück auf einen Speicherpunkt
 
