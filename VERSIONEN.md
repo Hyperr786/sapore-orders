@@ -11,6 +11,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12d-vor-extra-lachs` | Lachs als Extra-Belag (3,00 €) |
 | `speicherpunkt/2026-12-12e-vor-knusprig` | „gut durchgebacken“ → „knusprig“ |
 | `speicherpunkt/2026-12-12f-vor-pasta-extras` | Extra-Beläge auch bei Pasta |
+| `speicherpunkt/2026-12-12g-vor-pasta-sossen` | Soßen als Zusatz bei Pasta |
 
 ## Zurück auf einen Speicherpunkt
 

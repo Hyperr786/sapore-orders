@@ -13,7 +13,9 @@ window.MENU = {
     pizzaSmallLabel: "Ø 24 cm", pizzaSmallDiscount: 1.0,          // Pizza auch in 24 cm je 1,00 € weniger
     extrasPremium: ["Parmaschinken","Gamberetti","Hähnchen","Lachs"], extrasPremiumPrice: 3.0,
     extrasNormal: ["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch","Thunfisch","Ananas","Mozzarella","Spinat","Rucola","Ei","Artischocken","Broccoli","Krabben"], extrasNormalPrice: 1.7,
-    blechExtraPrice: 5.5,                                          // Pizzablech: jede weitere Zutat
+    blechExtraPrice: 5.5,
+    pastaSauces: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // Soße als Zusatz bei allen Pasta-Gerichten
+    pastaSaucePrice: 0,                                            // ← Aufpreis je Soße (0 = ohne Aufpreis), z. B. 1.0                                          // Pizzablech: jede weitere Zutat
     dressings: ["Joghurt","Cocktail","Essig-Öl"], saladSmallDiscount: 1.0,
     fishSides: ["Nudeln","Salat","Gemüse"],
     steakCooking: ["Blutig","Medium","Durch"]
