@@ -18,6 +18,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12k-vor-hinweise-pruefung` | Hinweise aller Gerichte geprüft; Dessert ohne „extra scharf“ |
 | `speicherpunkt/2026-12-12l-vor-dessert-alkoholfrei` | Desserts: nur Hinweis „alkoholfrei“ |
 | `speicherpunkt/2026-12-12m-vor-doppel-espresso` | Doppel Espresso 5,80 €, Kaffee mit Milch-Auswahl |
+| `speicherpunkt/2026-12-12n-vor-suppen-brot` | Suppen: mit/ohne Brot + Extrabeläge |
 
 ## Zurück auf einen Speicherpunkt
 

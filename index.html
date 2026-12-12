@@ -461,7 +461,7 @@ input,textarea{font:inherit;color:inherit}
 const CFG=Object.assign({restaurant:"Sapore Italiano",supabaseUrl:"",supabaseAnonKey:"",staff:[{name:"Sahil",pin:"1111"}],kitchenPin:"0000",chefPin:"9999",tables:30,drinksToKitchen:false},window.APP_CONFIG||{});
 const MN=window.MENU||{foodCats:[],drinkCats:[],food:[],drinks:[]};
 const ITEMS=[];
-MN.food.forEach((a,i)=>ITEMS.push({k:"f"+i,n:a[0],kind:"food",c:a[1],name:a[2],p:a[3],d:a[4]||"",flag:a[5]||"",ohne:Array.isArray(a[6])?a[6]:[],sizes:null,choice:null}));
+MN.food.forEach((a,i)=>ITEMS.push({k:"f"+i,n:a[0],kind:"food",c:a[1],name:a[2],p:a[3],d:a[4]||"",flag:a[5]||"",ohne:Array.isArray(a[6])?a[6]:[],sizes:null,choice:a[1]==="sup"?["Brot",(MN.options&&MN.options.soupBread)||["mit Brot","ohne Brot"]]:null}));
 MN.drinks.forEach((a,i)=>{const s=Array.isArray(a[3])?a[3]:null;ITEMS.push({k:"d"+i,n:a[0],kind:"drink",c:a[1],name:a[2],p:s?s[0][1]:a[3],sizes:s,d:a[4]||"",choice:a[5]||null})});
 (MN.deliveryOnly||[]).forEach(([n,label,price])=>{const it=ITEMS.find(i=>i.kind==="drink"&&i.c==="soft"&&i.n===n);if(it)(it.delSizes=it.delSizes||[]).push([label,typeof price==="number"&&price>0?price:null])});
 const BYK=new Map(ITEMS.map(i=>[i.k,i]));
@@ -694,6 +694,7 @@ function custom(it){
   if(isPasta)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isBlech)body+=row("ex",PREM.concat(TOP).map(x=>[x,"+"+eur(OPT.blechExtraPrice)]),"Weitere Zutaten");
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
+  if(it.c==="sup")body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isSal)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage (inklusive)");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
