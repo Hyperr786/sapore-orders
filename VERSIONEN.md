@@ -20,6 +20,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12m-vor-doppel-espresso` | Doppel Espresso 5,80 €, Kaffee mit Milch-Auswahl |
 | `speicherpunkt/2026-12-12n-vor-suppen-brot` | Suppen: mit/ohne Brot + Extrabeläge |
 | `speicherpunkt/2026-12-12o-vor-ton-telefon` | Küchen-Ton immer an; Telefon bei Abholung als „optional“ markiert |
+| `speicherpunkt/2026-12-12p-vor-wachhalten` | Küche: Bildschirm wach halten (Wake Lock + Ersatz-Video), Ton zuverlässiger (weckt sich selbst), Hilfe-Fenster „☀ Bildschirm“ |
 
 ## Zurück auf einen Speicherpunkt
 

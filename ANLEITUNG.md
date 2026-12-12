@@ -73,3 +73,9 @@ Nicht abgeschlossene Tage bleiben gespeichert und können später exportiert wer
 - Das PDF ist eine **interne Übersicht, kein Kassenbeleg**. Bezahlungen und Belege laufen weiter über die normale (zertifizierte) Kasse. Ob und wie das System genutzt werden darf, mit dem Steuerberater klären.
 - Bei Lieferungen werden Name, Adresse und Telefon gespeichert – mit dem Tagesabschluss werden sie gelöscht.
 - PINs schützen nur vor Verwechslung unter Kollegen. Der eigentliche Schutz ist das Restaurant-Konto pro Gerät.
+
+## Küchen-Gerät: Bildschirm & Ton
+- Oben in der Küche stehen zwei Anzeigen: **🔔 Ton an** und **☀ Bildschirm an**. Grün = alles gut.
+- Orange („Einmal tippen …“) erscheint z. B. nach einem Neuladen: einmal irgendwo auf den Bildschirm tippen.
+- Die App hält den Bildschirm selbst wach (wo das Gerät es erlaubt) und weckt den Ton bei jeder neuen Bestellung wieder auf.
+- Einmalig am Küchen-Gerät einstellen: automatische Sperre / Bildschirm-Timeout auf **Nie** bzw. so lang wie möglich, Lautstärke hoch, Lautlos aus, Gerät am Ladekabel. Tipp auf **☀** zeigt diese Hinweise auch in der App.

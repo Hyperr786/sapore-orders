@@ -293,6 +293,8 @@ input,textarea{font:inherit;color:inherit}
 .clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .snd{padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--bg);white-space:nowrap}
 .snd.on{border-color:var(--green);color:var(--green)}
+.kbar .snd+.snd{margin-left:-4px}
+ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;line-height:1.4}
 .snd.warn{border-color:#e08a00;color:#b36b00;background:#fff4e0;animation:sndp 1.6s ease-in-out infinite}@keyframes sndp{50%{opacity:.55}}
 .kcount{font-weight:800;color:var(--mute);white-space:nowrap}
 .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding:16px max(3vw,16px) 90px;align-items:start}
@@ -327,7 +329,7 @@ input,textarea{font:inherit;color:inherit}
 .kempty{border:2px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--mute)}
 </style>
 <section id="kitchen" class="hide">
-  <div class="kbar"><h1>👨‍🍳 Küche</h1><span class="kcount" id="kCount"></span><span class="clock" id="clock"></span><button class="snd" id="sndBtn">🔔 Ton an</button><button class="lnk" data-act="logout">Abmelden</button></div>
+  <div class="kbar"><h1>👨‍🍳 Küche</h1><span class="kcount" id="kCount"></span><span class="clock" id="clock"></span><button class="snd" id="sndBtn">🔔 Ton an</button><button class="snd" id="wakeBtn" title="Bildschirm wach halten">☀ …</button><button class="lnk" data-act="logout">Abmelden</button></div>
   <div class="rail" id="rail"></div>
   <div class="undo hide" id="undo"><span id="undoTxt"></span><button id="undoBtn">↩ Rückgängig</button></div>
 </section>
@@ -449,7 +451,7 @@ input,textarea{font:inherit;color:inherit}
 @media (max-width:600px){.cats{gap:6px;padding:10px 12px}.cats button{padding:8px 12px;font-size:14px;min-height:40px}.oh .pill{font-size:13px}}
 .oh{flex-wrap:wrap}
 @media (min-width:1300px){.rail{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}}
-@media (max-width:480px){.kbar{gap:8px;padding:10px 12px}.kbar h1{font-size:21px}.kbar .clock{display:none}.kbar .snd{padding:8px 10px;font-size:13px}}
+@media (max-width:480px){.kbar{gap:6px;padding:10px 12px;flex-wrap:wrap}.kbar h1{font-size:21px}.kbar .clock{display:none}.kbar .snd{padding:7px 9px;font-size:12.5px}}
 </style>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh"><h3 id="shT"></h3><button class="xb" data-act="close" aria-label="Schließen">✕</button></div><div class="sb" id="shB"></div><div class="sf" id="shF"></div></div>
@@ -497,14 +499,47 @@ let armT={};function twoTap(key,msg){if(armT[key]&&Date.now()-armT[key]<3000){ar
 $("#lgName").textContent="Pizzeria "+CFG.restaurant;
 
 /* ================= Sound, vibration, screen on ================= */
-let ac=null;const soundOn=true; /* Ton ist immer an */
-function unlockAudio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>{try{syncSnd()}catch(e){}}}if(ac.state!=="running")ac.resume().then(()=>{try{syncSnd()}catch(e){}}).catch(()=>{})}catch(e){}}
+let ac=null,acKeep=null;const soundOn=true; /* Ton ist immer an */
+function acOk(){return !!ac&&ac.state==="running"}
+function audioKeepAlive(){/* unhörbarer Dauerton: verhindert, dass iPad/Android den Ton nach einer Weile wieder "einschläft" */
+  try{if(!acOk()||acKeep)return;const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0.00001;o.frequency.value=40;o.connect(g).connect(ac.destination);o.start();acKeep=o;o.onended=()=>{acKeep=null}}catch(e){}}
+function unlockAudio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>{if(acOk())audioKeepAlive();try{syncSnd()}catch(e){}}}
+  if(!acOk())ac.resume().then(()=>{audioKeepAlive();try{syncSnd()}catch(e){}}).catch(()=>{});else audioKeepAlive()}catch(e){}}
 /* Browser erlauben Ton erst nach einer Berührung: jede Berührung (z. B. PIN-Eingabe) schaltet ihn automatisch frei */
-["pointerdown","touchstart","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-function beep(times){if(!ac||!soundOn)return;try{for(let i=0;i<times;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.28;o.type="sine";o.frequency.value=i%2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}}catch(e){}}
+["pointerdown","touchstart","keydown","click"].forEach(ev=>document.addEventListener(ev,()=>{unlockAudio();if(me&&me.role==="kitchen")keepAwake(true)},{capture:true,passive:true}));
+function playBeep(times){try{for(let i=0;i<times;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.03+i*.28;o.type="sine";o.frequency.value=i%2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}}catch(e){}}
+function beep(times){if(!ac||!soundOn)return;if(acOk()){playBeep(times);return}
+  /* Ton war eingeschlafen (z. B. nach Bildschirm aus): erst wecken, dann spielen */
+  try{ac.resume().then(()=>{audioKeepAlive();playBeep(times);try{syncSnd()}catch(e){}}).catch(()=>{try{syncSnd()}catch(e){}})}catch(e){}}
 function buzz(){try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}
-let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me&&me.role==="kitchen")keepAwake()});
+/* ---- Bildschirm wach halten: 1) Wake Lock API  2) Ersatz: unsichtbares stummes Video in Endlosschleife ---- */
+let wake=null,wakeMode="",wakeVid=null;
+const WAKE_WEBM="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAOYEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggOC7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYjwipec1GPlQ5yBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAX14QDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYjwipec1GPlQ2fIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVB3eeBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiFhIgCAgAMDWAA/v+rUICjlYEAZACxAQABEBAAGAAYWC/0AAgAAKOVgQDIALEBAAEQEAAYABhYL/QACAAAo5WBASwAsQEAARAQABgAGFgv9AAIAACjlYEBkACxAQABEBAAGAAYWC/0AAgAAKOVgQH0ALEBAAEQEAAYABhYL/QACAAAo5WBAlgAsQEAARAQABgAGFgv9AAIAACjlYECvACxAQABEBAUYABhYL/QACAAAKOVgQMgALEBAAEQEAAYABhYL/QACAAAo5WBA4QAsQEAARAQABgAGFgv9AAIAACjlYED6ACxAQABEBAAGAAYWC/0AAgAAKOVgQRMALEBAAEQEAAYABhYL/QACAAAo5WBBLAAsQEAARAQABgAGFgv9AAIAACjlYEFFACxAQABEBAAGAAYWC/0AAgAAKOVgQV4ALEBAAEQEAAYABhYL/QACAAAo5WBBdwAsQEAARAQABgAGFgv9AAIAACjlYEGQACxAQABEBAAGAAYWC/0AAgAAKOVgQakALEBAAEQEAAYABhYL/QACAAAo5WBBwgAsQEAARAQFGAAYWC/0AAgAACjlYEHbACxAQABEBAAGAAYWC/0AAgAABxTu2uRu4+zgQC3iveBAfGCAZ/wgQM=";
+const WAKE_VID="data:video/mp4;base64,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";
+function startWakeVideo(){try{if(!wakeVid){wakeVid=document.createElement("video");wakeVid.setAttribute("playsinline","");wakeVid.setAttribute("webkit-playsinline","");wakeVid.muted=true;wakeVid.loop=true;wakeVid.setAttribute("aria-hidden","true");wakeVid.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1";wakeVid.src=wakeVid.canPlayType("video/mp4")?WAKE_VID:WAKE_WEBM;document.body.appendChild(wakeVid)}
+  const p=wakeVid.play();if(p&&p.then)p.then(()=>{wakeMode="video";syncWake()}).catch(()=>{wakeMode="";syncWake()});else{wakeMode="video";syncWake()}}catch(e){}}
+function stopWake(){try{if(wake){wake.release();wake=null}}catch(e){}try{if(wakeVid){wakeVid.pause()}}catch(e){}wakeMode="";syncWake()}
+async function keepAwake(fromTouch){if(document.hidden)return;
+  if(navigator.wakeLock){if(wake){wakeMode="lock";syncWake();return}
+    try{wake=await navigator.wakeLock.request("screen");wakeMode="lock";wake.addEventListener("release",()=>{wake=null;wakeMode="";syncWake();
+        /* Sperre vom System beendet (z. B. Akku-Sparmodus) – sofort neu anfordern, solange die Küche offen ist */
+        if(me&&me.role==="kitchen"&&!document.hidden)setTimeout(()=>keepAwake(),1000)});syncWake();return}catch(e){}}
+  /* Kein Wake Lock (ältere iPads/Android) oder abgelehnt: stummes Video hält den Bildschirm an – braucht eine Berührung */
+  if(fromTouch||wakeMode==="video")startWakeVideo();else syncWake()}
+function syncWake(){const b=$("#wakeBtn");if(!b)return;const ok=!!wakeMode;b.classList.toggle("on",ok);b.classList.toggle("warn",!ok);b.textContent=ok?"☀ Bildschirm an":"☀ Tippen: Bildschirm an"}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;
+  /* zurück auf dem Bildschirm: Ton und Wachhalten sofort wieder herstellen */
+  if(ac&&!acOk())unlockAudio();try{syncSnd()}catch(e){}
+  if(me&&me.role==="kitchen")keepAwake()});
+/* Kontrolle alle 20 s, solange die Küche offen ist */
+setInterval(()=>{if(!me||me.role!=="kitchen"||document.hidden)return;if(ac&&!acOk())unlockAudio();if(!wakeMode)keepAwake();if(wakeMode==="video"&&wakeVid&&wakeVid.paused)startWakeVideo();try{syncSnd()}catch(e){}},20000);
+function wakeHelp(){openSheet("☀ Bildschirm & Ton in der Küche",`<p class="desc">${wakeMode?"✅ Der Bildschirm wird gerade wach gehalten"+(wakeMode==="video"?" (Ersatz-Methode für ältere Geräte).":"."):"⚠ Dieses Gerät erlaubt es gerade nicht automatisch. Einmal auf den Bildschirm tippen hilft meistens."}<br>${acOk()?"✅ Ton ist an.":"⚠ Ton ist noch nicht freigeschaltet – einmal tippen."}</p>
+<div class="fld"><label>Damit es sicher klappt (einmalig am Küchen-Gerät einstellen)</label><ul class="help">
+<li><b>iPad / iPhone:</b> Einstellungen → Anzeige &amp; Helligkeit → Automatische Sperre → <b>Nie</b>. Lautlos-Schalter aus, Lautstärke hoch.</li>
+<li><b>Android-Tablet:</b> Einstellungen → Display → Bildschirm-Timeout → längste Zeit. Energiesparmodus aus. Lautstärke hoch.</li>
+<li><b>Laptop (Windows):</b> Einstellungen → System → Energie → Bildschirm ausschalten: <b>Nie</b>. Lautsprecher an.</li>
+<li>Gerät am Ladekabel lassen und die App im Vordergrund offen lassen (nicht in einen anderen Tab/App wechseln).</li></ul></div>`,`<button class="btn" id="whTest">🔔 Ton testen</button><button class="btn primary" data-act="close">OK</button>`);
+  $("#shF").onclick=e=>{if(e.target.closest("#whTest")){unlockAudio();keepAwake(true);setTimeout(()=>{beep(2);syncSnd()},80)}else if(e.target.closest("[data-act=close]"))closeSheet()}}
 
 /* ================= Data store (Supabase · Claude db · this device) ================= */
 let ORD=[],prevSt=null;const subs=[];
@@ -594,7 +629,7 @@ $("#pad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("#staffList").addEventListener("click",e=>{const r=e.target.closest("[data-r]");if(r){setRole(r.dataset.r);return}const b=e.target.closest("[data-s]");if(!b)return;sel=b.dataset.s;setRole("waiter")});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;
   if(a.dataset.act==="close")closeSheet();
-  if(a.dataset.act==="logout"){me=null;cur=null;ls.set("sess",null);closeSheet();setRole("waiter");show("login")}});
+  if(a.dataset.act==="logout"){stopWake();me=null;cur=null;ls.set("sess",null);closeSheet();setRole("waiter");show("login")}});
 
 /* ================= Bottom sheet ================= */
 function openSheet(title,body,foot){$("#shB").onclick=null;$("#shF").onclick=null;$("#shT").textContent=title;$("#shB").innerHTML=body;$("#shF").innerHTML=foot||"";$("#shF").classList.toggle("hide",!foot);$("#shB").scrollTop=0;$("#ov").classList.add("on");$("#sheet").classList.add("on");sheetKind=""}
@@ -826,7 +861,7 @@ function histCards(list,q,f){
 
 /* ================= Kitchen ================= */
 const fresh=new Set();
-function openKitchen(){show("kitchen");renderKitchen();keepAwake();syncSnd()}
+function openKitchen(){show("kitchen");renderKitchen();syncSnd();syncWake();keepAwake(true)}
 function ticket(o){
   const age=(Date.now()-o.createdAt)/60000,ac2=age>25?"l":age>15?"w":"",ki=kitchenItems(o);
   const head=o.type==="dine"?`<b>Tisch ${esc(o.table)}</b><span>Im Haus</span>`:o.type==="take"?`<b>${esc(o.name||"Abholung")}</b><span>Abholung</span>`:`<b>${esc(o.name)}</b><span>Lieferung</span>`;
@@ -847,8 +882,9 @@ function showUndo(o){undoId=o.id;$("#undoTxt").textContent="✓ "+who(o)+" ferti
 $("#undoBtn").addEventListener("click",()=>{if(!undoId)return;const id=undoId;undoId=null;$("#undo").classList.add("hide");save(()=>B.patch(id,{status:"new",readyAt:null}))});
 $("#kitchen").addEventListener("click",e=>{unlockAudio();keepAwake();const b=e.target.closest("[data-done]");if(!b)return;b.disabled=true;
   const o=ORD.find(x=>x.id===b.dataset.done);fresh.delete(b.dataset.done);const tk=b.closest(".tk");if(tk)tk.style.opacity=".35";
-  save(()=>B.patch(b.dataset.done,{status:"ready",readyAt:Date.now()})).then(ok=>{if(ok&&o)showUndo(o)})});function syncSnd(){const s=$("#sndBtn");if(!s)return;const ok=!!ac&&ac.state==="running";s.classList.toggle("on",ok);s.classList.toggle("warn",!ok);s.textContent=ok?"🔔 Ton an":"🔔 Einmal tippen für Ton"}
+  save(()=>B.patch(b.dataset.done,{status:"ready",readyAt:Date.now()})).then(ok=>{if(ok&&o)showUndo(o)})});function syncSnd(){try{syncWake()}catch(e){}const s=$("#sndBtn");if(!s)return;const ok=!!ac&&ac.state==="running";s.classList.toggle("on",ok);s.classList.toggle("warn",!ok);s.textContent=ok?"🔔 Ton an":"🔔 Einmal tippen für Ton"}
 $("#sndBtn").addEventListener("click",()=>{unlockAudio();setTimeout(()=>{syncSnd();beep(1)},60)});
+$("#wakeBtn").addEventListener("click",()=>{keepAwake(true);setTimeout(wakeHelp,150)});
 
 /* ================= Chef: statistics, PDF, closing the day ================= */
 let cDay=today(),cOrders=[],pdfDone=new Set(),cDays=[],cFilter="all";
