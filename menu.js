@@ -16,7 +16,6 @@ window.MENU = {
     blechExtraPrice: 5.5,
     pastaSauces: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // Soße als Zusatz bei allen Pasta-Gerichten
     pastaSaucePrice: 0,                                            // Aufpreis je Soße (0 = ohne Aufpreis) – Chef kann es im Reiter „Karte“ ändern                                          // Pizzablech: jede weitere Zutat
-    soupExtras: ["Hähnchen","Gamberetti","Mozzarella","Spinat","Pilze","Ei"],  // eigene, kürzere Extra-Liste für Suppen 1–5 (Preise wie bei Pizza: Hähnchen/Gamberetti 3,00 €, Rest 1,70 €)
     pastaOhne: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // bei ALLEN Pasta-Gerichten als "ohne …"-Knopf
     dressings: ["Joghurt","Cocktail","Essig-Öl","Balsamico"], saladSmallDiscount: 1.0,
     soupBread: ["mit Brot","ohne Brot"],  // Auswahl bei allen Suppen (im Preis enthalten)
@@ -160,10 +159,10 @@ window.MENU = {
   // ⚠ PREIS FEHLT: null durch den Preis ersetzen (z. B. 3.9). Solange null drinsteht,
   //   ist die Größe in der App sichtbar, aber GESPERRT ("Preis fehlt").
   deliveryOnly: [
-    [14, "1,0 l Flasche", 4.50],   // Coca Cola        Annahme 4,50 € – Chef kann es im Reiter „Karte“ ändern
-    [15, "1,0 l Flasche", 4.50],   // Coca Cola Light  Annahme 4,50 € – Chef kann es im Reiter „Karte“ ändern
-    [16, "1,0 l Flasche", 4.50],   // Fanta            Annahme 4,50 € – Chef kann es im Reiter „Karte“ ändern
-    [17, "1,0 l Flasche", 4.50]    // Sprite           Annahme 4,50 € – Chef kann es im Reiter „Karte“ ändern
+    [14, "1,0 l Flasche", null],   // Coca Cola        ← Preis fehlt noch (vom Chef) – kann im Reiter „Karte“ eingetragen werden
+    [15, "1,0 l Flasche", null],   // Coca Cola Light  ← Preis fehlt noch (vom Chef) – kann im Reiter „Karte“ eingetragen werden
+    [16, "1,0 l Flasche", null],   // Fanta            ← Preis fehlt noch (vom Chef) – kann im Reiter „Karte“ eingetragen werden
+    [17, "1,0 l Flasche", null]    // Sprite           ← Preis fehlt noch (vom Chef) – kann im Reiter „Karte“ eingetragen werden
   ],
 
   drinks: [

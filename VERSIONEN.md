@@ -24,6 +24,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12q-vor-stammkunden-karte` | Stammkunden-Vorlagen (Antippen = bestellen, gedrückt halten = anpassen, Rechte Kellner/Chef, Einverständnis), Chef-Kartenpflege (Suche, Bearbeiten mit Größen, Löschen mit Bestätigung + Rückgängig), Favoriten-Leiste; neue Tabelle `app_data` (update-stammdaten.sql) |
 | `speicherpunkt/2026-12-12r-vor-vorlagen-preise` | Stammkunden-Vorlagen: Knopf zeigt aktuellen Preis und Namen, nachträgliche Größen → Standardgröße, Hinweis „weicht ab“ auch bei fehlenden Artikeln |
 | `speicherpunkt/2026-12-12s-vor-preise-suppen` | 1-l-Flaschen freigeschaltet (Annahme 4,50 €, nur Lieferung/Bar), Chef kann Soßen-Aufpreis und 1-l-Preise im Reiter „Karte“ ändern, eigene kurze Suppen-Extraliste, Ramazzotti 4,50 € bestätigt |
+| `speicherpunkt/2026-12-12t-vor-strikt-unterlagen` | Nur Vorgaben des Chefs: eigene Suppen-Extraliste und angenommener 1-l-Preis (4,50 €) zurückgenommen – Suppen wieder mit allen Extras, 1-l-Flaschen gesperrt bis der Chef den Preis einträgt |
 
 ## Zurück auf einen Speicherpunkt
 
