@@ -17,7 +17,7 @@ window.MENU = {
     pastaSauces: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // Soße als Zusatz bei allen Pasta-Gerichten
     pastaSaucePrice: 0,                                            // ← Aufpreis je Soße (0 = ohne Aufpreis), z. B. 1.0                                          // Pizzablech: jede weitere Zutat
     pastaOhne: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // bei ALLEN Pasta-Gerichten als "ohne …"-Knopf
-    dressings: ["Joghurt","Cocktail","Essig-Öl"], saladSmallDiscount: 1.0,
+    dressings: ["Joghurt","Cocktail","Essig-Öl","Balsamico"], saladSmallDiscount: 1.0,
     fishSides: ["Nudeln","Salat","Gemüse"],
     steakCooking: ["Blutig","Medium","Durch"]
   },

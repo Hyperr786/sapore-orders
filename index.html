@@ -694,6 +694,7 @@ function custom(it){
   if(isPasta)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isBlech)body+=row("ex",PREM.concat(TOP).map(x=>[x,"+"+eur(OPT.blechExtraPrice)]),"Weitere Zutaten");
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
+  if(isSal)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
   const oc=ohneChips(it);if(it.kind!=="drink")body+=row("nt",oc.concat(["⚠ ALLERGIE"]).map(n=>[n]),oc.length?"➖ Belag entfernen (z. B. Allergie)":"➖ Allergie / Besonderheit");

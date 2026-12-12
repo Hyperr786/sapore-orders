@@ -13,6 +13,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12f-vor-pasta-extras` | Extra-Beläge auch bei Pasta |
 | `speicherpunkt/2026-12-12g-vor-pasta-sossen` | Soßen als Zusatz bei Pasta |
 | `speicherpunkt/2026-12-12h-vor-pasta-ohne-sossen` | „ohne …soße“-Knöpfe bei allen Pasta-Gerichten |
+| `speicherpunkt/2026-12-12i-vor-salat-extras` | Extrabeläge bei Salaten + Dressing „Balsamico“ |
 
 ## Zurück auf einen Speicherpunkt
 
