@@ -79,3 +79,18 @@ Nicht abgeschlossene Tage bleiben gespeichert und können später exportiert wer
 - Orange („Einmal tippen …“) erscheint z. B. nach einem Neuladen: einmal irgendwo auf den Bildschirm tippen.
 - Die App hält den Bildschirm selbst wach (wo das Gerät es erlaubt) und weckt den Ton bei jeder neuen Bestellung wieder auf.
 - Einmalig am Küchen-Gerät einstellen: automatische Sperre / Bildschirm-Timeout auf **Nie** bzw. so lang wie möglich, Lautstärke hoch, Lautlos aus, Gerät am Ladekabel. Tipp auf **☀** zeigt diese Hinweise auch in der App.
+
+## Stammkunden (Abholung & Lieferung)
+- **Anlegen:** Bei einer Abholung/Lieferung am Ende „⭐ Als Stammkunde speichern“ ankreuzen und bestätigen, dass der Kunde einverstanden ist. Der Stammkunde ist zuerst **nur für den Kellner sichtbar**, der ihn angelegt hat.
+- **Bestellen:** Auf der Startseite unter „⭐ Stammkunden“ den Kunden **antippen** → Daten und Bestellung sind ausgefüllt, nur noch bestätigen.
+- **Anpassen:** Kunden **gedrückt halten** (oder ⋯) → „Diese Bestellung anpassen“. Am Ende wählen: „Nur diese Bestellung“ (Vorlage bleibt) oder „Vorlage dauerhaft aktualisieren“.
+- **Chef:** Reiter „⭐ Stammkunden“ – alle sehen, bearbeiten, löschen, neu anlegen und mit „👥 Für alle freigeben“ an alle Kellner geben. Freigegebene Vorlagen kann nur der Chef dauerhaft ändern.
+- **Datenschutz:** Gespeichert werden nur Name, Telefon, bei Lieferung die Adresse und die Bestellvorlage. Stammkunden liegen getrennt von den Tagesbestellungen; „Tag abschließen“ löscht sie nicht. Nicht mehr benötigte Kunden löschen (Filter „Über 12 Monate nicht genutzt“).
+
+## Karte bearbeiten (Chef)
+- Reiter „📋 Karte“: Suche nach Nummer oder Name, Artikel antippen → Name, Beschreibung, Preis oder Größen/Einheiten (z. B. 0,5 l · 2,0 l) ändern.
+- Löschen: „🗑 Löschen“ → „Wirklich löschen?“ nochmal tippen. Danach 8 Sekunden „↩ Rückgängig“; gelöschte Artikel stehen unter „🗑 Gelöscht“ und können wieder auf die Karte.
+- „↺ Original“ setzt einen Artikel auf den Stand aus menu.js zurück.
+
+## Favoriten (Kellner)
+- Über der Karte erscheint „⭐ Häufig“ mit den Artikeln, die dieser Kellner auf diesem Gerät am häufigsten bestellt.

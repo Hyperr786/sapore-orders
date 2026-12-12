@@ -21,6 +21,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12n-vor-suppen-brot` | Suppen: mit/ohne Brot + Extrabeläge |
 | `speicherpunkt/2026-12-12o-vor-ton-telefon` | Küchen-Ton immer an; Telefon bei Abholung als „optional“ markiert |
 | `speicherpunkt/2026-12-12p-vor-wachhalten` | Küche: Bildschirm wach halten (Wake Lock + Ersatz-Video), Ton zuverlässiger (weckt sich selbst), Hilfe-Fenster „☀ Bildschirm“ |
+| `speicherpunkt/2026-12-12q-vor-stammkunden-karte` | Stammkunden-Vorlagen (Antippen = bestellen, gedrückt halten = anpassen, Rechte Kellner/Chef, Einverständnis), Chef-Kartenpflege (Suche, Bearbeiten mit Größen, Löschen mit Bestätigung + Rückgängig), Favoriten-Leiste; neue Tabelle `app_data` (update-stammdaten.sql) |
 
 ## Zurück auf einen Speicherpunkt
 
