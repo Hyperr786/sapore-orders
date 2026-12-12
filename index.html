@@ -734,14 +734,19 @@ const custs=()=>[...APPD.values()].filter(r=>r.kind==="customer").map(r=>Object.
 const custById=id=>custs().find(t=>t.id===id);
 const canSee=t=>!!me&&(me.role==="chef"||t.shared||t.owner===me.name);
 const canEdit=t=>!!me&&(me.role==="chef"||(!t.shared&&t.owner===me.name));
-const tplTotal=t=>(t.lines||[]).reduce((s,l)=>s+l.qty*l.unit,0);
-const tplSum=t=>(t.lines||[]).map(l=>l.qty+"× "+l.name).join(", ");
+/* Anzeige immer aus der aktuellen Karte (Name + Preis); fehlende Artikel werden markiert */
+const tplNow=t=>(t.lines||[]).map(l=>{const r=repriceLine(l);return r?Object.assign(r,{missing:false}):Object.assign({},l,{missing:true})});
+const tplTotal=t=>tplNow(t).filter(l=>!l.missing).reduce((s,l)=>s+l.qty*l.unit,0);
+const tplSum=t=>tplNow(t).map(l=>l.qty+"× "+l.name+(l.missing?" (nicht mehr auf der Karte)":"")).join(", ");
 const tplData=t=>{const d=Object.assign({},t);delete d.id;return d};
 const OLD_MS=365*864e5;
 function repriceLine(l){const it=BYSID.get(l.sid);if(!it||it.deleted)return null;let nb=it.p;
-  if(it.sizes||it.delSizes){const lab=(l.opts||"").split(" · ")[0];const s=(it.sizes||[]).concat(it.delSizes||[]).find(x=>x[0]===lab);if(s){if(s[1]==null)return null;nb=s[1]}else if(it.sizes)return null}
+  let opts=l.opts||"";
+  if(it.sizes||it.delSizes){const lab=opts.split(" · ")[0];const s=(it.sizes||[]).concat(it.delSizes||[]).find(x=>x[0]===lab);
+    if(s){if(s[1]==null)return null;nb=s[1]}
+    else if(it.sizes){/* Größen kamen nachträglich dazu: Standardgröße (erste) übernehmen */nb=it.sizes[0][1];opts=[it.sizes[0][0]].concat(opts?[opts]:[]).join(" · ")}}
   const base=typeof l.base==="number"?l.base:nb;
-  return Object.assign({},l,{ik:it.k,sid:it.sid,n:it.n,name:it.name,kind:it.kind,cat:it.c,unit:Math.round((l.unit+(nb-base))*100)/100,base:nb,key:it.k+"|"+(l.opts||"")+"|"+(l.note||"")})}
+  return Object.assign({},l,{ik:it.k,sid:it.sid,n:it.n,name:it.name,kind:it.kind,cat:it.c,opts,unit:Math.round((l.unit+(nb-base))*100)/100,base:nb,key:it.k+"|"+opts+"|"+(l.note||"")})}
 const tplLine=l=>{const it=BYK.get(l.ik)||BYSID.get(l.sid);return{sid:l.sid||(it&&it.sid),n:l.n,name:l.name,kind:l.kind,cat:l.cat,qty:l.qty,unit:l.unit,base:typeof l.base==="number"?l.base:(it?it.p:l.unit),opts:l.opts||"",note:l.note||""}};
 const snapOf=lines=>JSON.stringify(lines.map(l=>[l.sid,l.qty,l.opts||"",l.note||""]));
 /* Datensparsamkeit: je Bestellart nur die nötigen Felder */
@@ -839,8 +844,8 @@ function custSheet(){
 function tplBlock(take){
   if(adMissing||!AD)return"";
   const tpl=cur.tplId?custById(cur.tplId):null;
-  if(tpl){const changed=snapOf(cur.lines)!==cur.tplSnap,may=canEdit(tpl);
-    return`<div class="fld tplbox"><label>⭐ Stammkunde „${esc(tpl.name)}“</label>${changed?`<p class="desc">Diese Bestellung weicht von der Vorlage ab.</p>`:""}<div class="opts" id="fTpl"><button class="opt on" data-v="once">Nur diese Bestellung</button>${may?`<button class="opt" data-v="save">Vorlage dauerhaft aktualisieren</button>`:""}</div>${may?"":`<p class="desc">Für alle freigegebene Vorlage – dauerhaft ändern kann nur der Chef.</p>`}</div>`}
+  if(tpl){const miss=cur.tplMiss||[],changed=snapOf(cur.lines)!==cur.tplSnap||miss.length>0,may=canEdit(tpl);
+    return`<div class="fld tplbox"><label>⭐ Stammkunde „${esc(tpl.name)}“</label>${changed?`<p class="desc"><b>Diese Bestellung weicht von der Vorlage ab.</b>${miss.length?` Nicht mehr auf der Karte: ${esc(miss.join(", "))}.`:""}</p>`:""}<div class="opts" id="fTpl"><button class="opt on" data-v="once">Nur diese Bestellung</button>${may?`<button class="opt" data-v="save">Vorlage dauerhaft aktualisieren</button>`:""}</div>${may?"":`<p class="desc">Für alle freigegebene Vorlage – dauerhaft ändern kann nur der Chef.</p>`}</div>`}
   return`<div class="fld tplbox"><label class="chk"><input type="checkbox" id="fSave"> ⭐ Als Stammkunde speichern (nur für dich sichtbar)</label><label class="chk hide" id="fConsW"><input type="checkbox" id="fCons"> Der Kunde ist einverstanden, dass Name, Telefon${take?"":", Adresse"} und Bestellung für künftige Bestellungen gespeichert werden.</label></div>`}
 function bindTpl(){const t=$("#fTpl");if(t)t.onclick=e=>{const b=e.target.closest(".opt");if(!b)return;t.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))};
   const c=$("#fSave");if(c)c.onchange=()=>$("#fConsW").classList.toggle("hide",!c.checked)}
@@ -1052,14 +1057,14 @@ $("#stQ").addEventListener("input",renderStamm);
     const b=e.target.closest("[data-tpl]");if(!b)return;if(lpDone){lpDone=false;return}const t=custById(b.dataset.tpl);if(t)useTpl(t,false)});})();
 function useTpl(t,adjust){const lines=[],miss=[];(t.lines||[]).forEach(l=>{const r=repriceLine(l);r?lines.push(r):miss.push(l.name)});
   const c=custFields(t.type,t);
-  startOrder(Object.assign(c,{type:t.type,payPref:t.type==="del"?"bar":c.payPref,tplId:t.id,tplSnap:snapOf(lines)}));
+  startOrder(Object.assign(c,{type:t.type,payPref:t.type==="del"?"bar":c.payPref,tplId:t.id,tplSnap:snapOf(lines),tplMiss:miss}));
   cur.lines=lines;renderLines();
   $("#oTitle").innerHTML=`⭐ <b>${esc(t.name)}</b> · ${adjust?"anpassen":"Vorlage"} · ${esc(me.name)}`;
   if(miss.length)toast("Nicht mehr auf der Karte: "+miss.join(", "),"bad");
   if(!adjust&&lines.length&&!miss.length)setTimeout(custSheet,60);
   else if(adjust)toast("Änderungen gelten nur für diese Bestellung – außer du wählst am Ende „dauerhaft aktualisieren“","ok")}
 function tplMenu(t){
-  const lines=(t.lines||[]).map(l=>`<li><span>${l.qty}×</span><span>${esc(l.name)}${l.opts?` <small style="color:var(--mute)">(${esc(l.opts)})</small>`:""}${l.note?` <small style="color:var(--mute)">⚑ ${esc(l.note)}</small>`:""}</span><b>${eur(l.qty*l.unit)}</b></li>`).join("");
+  const lines=tplNow(t).map(l=>`<li><span>${l.qty}×</span><span>${esc(l.name)}${l.missing?` <small style="color:var(--red)">nicht mehr auf der Karte</small>`:""}${l.opts?` <small style="color:var(--mute)">(${esc(l.opts)})</small>`:""}${l.note?` <small style="color:var(--mute)">⚑ ${esc(l.note)}</small>`:""}</span><b>${l.missing?"–":eur(l.qty*l.unit)}</b></li>`).join("");
   openSheet("⭐ "+t.name,`<p class="desc">${t.type==="del"?"🛵 Lieferung":"🥡 Abholung"} · ${eur(tplTotal(t))} · ${t.shared?"👥 für alle freigegeben":"🔒 nur für "+esc(t.owner==="chef"?"den Chef":t.owner)}</p>${lines?`<ul class="bill">${lines}</ul>`:""}
   <div style="margin-top:14px"><button class="pick" data-a="adj"><span><b>✎ Diese Bestellung anpassen</b><small>Artikel, Optionen und Hinweise ändern – die Vorlage bleibt, außer du wählst am Ende „dauerhaft aktualisieren“</small></span></button>
   <button class="pick" data-a="go"><span><b>▶ So bestellen wie immer</b><small>Direkt zur Bestätigung</small></span></button>
