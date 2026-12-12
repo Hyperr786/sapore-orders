@@ -150,6 +150,17 @@ window.MENU = {
     [119,"des","Zabaglione",7,"","",[]]
   ],
 
+  // ===== Nur bei LIEFERUNG zusätzlich angeboten =====
+  // [Getränke-Nummer, Größe, Preis]
+  // ⚠ PREIS FEHLT: null durch den Preis ersetzen (z. B. 3.9). Solange null drinsteht,
+  //   ist die Größe in der App sichtbar, aber GESPERRT ("Preis fehlt").
+  deliveryOnly: [
+    [14, "1,0 l Flasche", null],   // Coca Cola        ← PREIS EINTRAGEN
+    [15, "1,0 l Flasche", null],   // Coca Cola Light  ← PREIS EINTRAGEN
+    [16, "1,0 l Flasche", null],   // Fanta            ← PREIS EINTRAGEN
+    [17, "1,0 l Flasche", null]    // Sprite           ← PREIS EINTRAGEN
+  ],
+
   drinks: [
     // Heiße Getränke
     [1,"hot","Kaffee",3.2],[2,"hot","Espresso",2.9],[3,"hot","Cappuccino",3.9],[4,"hot","Latte Macchiato",3.9],

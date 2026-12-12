@@ -194,6 +194,7 @@ input,textarea{font:inherit;color:inherit}
 .opt{padding:10px 16px;border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:15px;color:var(--blue);background:var(--card);min-height:44px}
 .opt.on{border-color:var(--acc);background:var(--accSoft);color:var(--acc)}
 .opt small{font-weight:600;opacity:.75}
+.opt.na{opacity:.45;border-style:dashed}
 .times input{height:44px;border:1.5px solid var(--acc);border-radius:14px;padding:0 12px;background:var(--card);font-weight:700}
 .sendbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px max(4vw,16px) 16px;z-index:15}
 .sum{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:15px;margin-bottom:10px}
@@ -458,6 +459,7 @@ const MN=window.MENU||{foodCats:[],drinkCats:[],food:[],drinks:[]};
 const ITEMS=[];
 MN.food.forEach((a,i)=>ITEMS.push({k:"f"+i,n:a[0],kind:"food",c:a[1],name:a[2],p:a[3],d:a[4]||"",flag:a[5]||"",ohne:Array.isArray(a[6])?a[6]:[],sizes:null,choice:null}));
 MN.drinks.forEach((a,i)=>{const s=Array.isArray(a[3])?a[3]:null;ITEMS.push({k:"d"+i,n:a[0],kind:"drink",c:a[1],name:a[2],p:s?s[0][1]:a[3],sizes:s,d:a[4]||"",choice:a[5]||null})});
+(MN.deliveryOnly||[]).forEach(([n,label,price])=>{const it=ITEMS.find(i=>i.kind==="drink"&&i.c==="soft"&&i.n===n);if(it)(it.delSizes=it.delSizes||[]).push([label,typeof price==="number"&&price>0?price:null])});
 const BYK=new Map(ITEMS.map(i=>[i.k,i]));
 const OPT=Object.assign({pizzaSmallLabel:"Ø 24 cm",pizzaSmallDiscount:1,extrasPremium:["Parmaschinken","Gamberetti","Hähnchen"],extrasPremiumPrice:3,extrasNormal:["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch"],extrasNormalPrice:1.7,blechExtraPrice:5.5,dressings:["Joghurt","Cocktail","Essig-Öl"],saladSmallDiscount:1,fishSides:["Nudeln","Salat","Gemüse"],steakCooking:["Blutig","Medium","Durch"]},MN.options||{});
 const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal;
@@ -621,7 +623,7 @@ function pickTable(){
   openSheet("Tisch wählen",`<p class="legend">Blau = Tisch hat offene Bestellung (wird als Nachbestellung angehängt)</p><div class="tables">${Array.from({length:CFG.tables},(_,i)=>i+1).map(n=>`<button data-tb="${n}" class="${busy.has(n)?"busy":""}">${n}</button>`).join("")}</div>`);
   $("#shB").onclick=e=>{const b=e.target.closest("[data-tb]");if(!b)return;closeSheet();startOrder({type:"dine",table:+b.dataset.tb})};
 }
-const payPick=()=>`<div class="fld"><label>Wie zahlt der Kunde?</label><div class="opts" id="fPay"><button class="opt on" data-v="bar">💶 Bar</button><button class="opt" data-v="karte">💳 Karte</button></div></div>`;
+const payPick=(cashOnly)=>cashOnly?`<div class="fld"><label>Zahlung</label><div class="opts" id="fPay"><button class="opt on" data-v="bar">💶 Nur Bar bei Lieferung</button></div></div>`:`<div class="fld"><label>Wie zahlt der Kunde?</label><div class="opts" id="fPay"><button class="opt on" data-v="bar">💶 Bar</button><button class="opt" data-v="karte">💳 Karte</button></div></div>`;
 function bindPay(){$("#fPay").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;$("#fPay").querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))}}
 const getPay=()=>$("#fPay .opt.on")?.dataset.v||"bar";
 function need(ids){let ok=true;ids.forEach(id=>{const el=$("#"+id),bad=!el.value.trim();el.style.borderColor=bad?"var(--red)":"";if(bad&&ok){el.focus();ok=false}});if(!ok)toast("Bitte die rot markierten Felder ausfüllen","bad");return ok}
@@ -630,18 +632,18 @@ const pv=(id)=>esc(cur[id]||"");
 function custSheet(){
   const take=cur.type==="take",sum=eur(cur.lines.reduce((s,l)=>s+l.qty*l.unit,0));
   const body=take?`<p class="desc">Bestellung steht (${sum}). Jetzt noch den Namen für die Abholung.</p><div class="fld"><label>Name *</label><input id="fName" value="${pv("name")}" placeholder="z. B. Rossi" autocomplete="off"></div><div class="fld"><label>Telefon</label><input id="fTel" value="${pv("tel")}" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div>${payPick()}`
-    :`<p class="desc">Bestellung steht (${sum}). Jetzt noch Telefon und Adresse.</p><div class="fld"><label>Telefon *</label><input id="fTel" value="${pv("tel")}" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div><div class="fld"><label>Name *</label><input id="fName" value="${pv("name")}" placeholder="z. B. Rossi" autocomplete="off"></div><div class="row2"><div class="fld"><label>Straße *</label><input id="fStr" value="${pv("street")}" placeholder="z. B. Münsterstraße" autocomplete="off"></div><div class="fld"><label>Hausnr. *</label><input id="fNo" value="${pv("house")}" placeholder="12B" autocomplete="off"></div></div><div class="fld"><label>Ort</label><input id="fOrt" value="${esc(cur.city||"Senden")}"></div><div class="fld"><label>Hinweis für den Fahrer</label><input id="fHint" value="${pv("hint")}" placeholder="z. B. 2. Etage, Klingel Müller" autocomplete="off"></div>${payPick()}`;
+    :`<p class="desc">Bestellung steht (${sum}). Jetzt noch Telefon und Adresse.</p><div class="fld"><label>Telefon *</label><input id="fTel" value="${pv("tel")}" type="tel" inputmode="tel" placeholder="z. B. 0170 1234567" autocomplete="off"></div><div class="fld"><label>Name *</label><input id="fName" value="${pv("name")}" placeholder="z. B. Rossi" autocomplete="off"></div><div class="row2"><div class="fld"><label>Straße *</label><input id="fStr" value="${pv("street")}" placeholder="z. B. Münsterstraße" autocomplete="off"></div><div class="fld"><label>Hausnr. *</label><input id="fNo" value="${pv("house")}" placeholder="12B" autocomplete="off"></div></div><div class="fld"><label>Ort</label><input id="fOrt" value="${esc(cur.city||"Senden")}"></div><div class="fld"><label>Hinweis für den Fahrer</label><input id="fHint" value="${pv("hint")}" placeholder="z. B. 2. Etage, Klingel Müller" autocomplete="off"></div>${payPick(true)}`;
   openSheet(take?"🥡 Abholung – Name":"🛵 Lieferung – Adresse",body,`<button class="btn" data-act="close">← Bestellung ändern</button><button class="primary" id="fGo">${sendLabel()}</button>`);
-  bindPay();if(cur.payPref==="karte")$("#fPay [data-v=karte]").click();
+  bindPay();if(take&&cur.payPref==="karte")$("#fPay [data-v=karte]").click();
   setTimeout(()=>$(take?"#fName":"#fTel").focus(),300);
   $("#fGo").onclick=()=>{
     if(!need(take?["fName"]:["fTel","fName","fStr","fNo"]))return;
-    cur.name=$("#fName").value.trim();cur.tel=$("#fTel").value.trim();cur.payPref=getPay();
+    cur.name=$("#fName").value.trim();cur.tel=$("#fTel").value.trim();cur.payPref=take?getPay():"bar";
     if(!take){cur.street=$("#fStr").value.trim();cur.house=$("#fNo").value.trim();cur.city=$("#fOrt").value.trim()||"Senden";cur.hint=$("#fHint").value.trim()}
     cur.custOk=true;closeSheet();doSend();
   };
 }
-const contact=o=>o.type==="del"?`<div class="ct">📍 <b>${esc(o.street)} ${esc(o.house)}</b>, ${esc(o.city)}${o.hint?`<br>📝 ${esc(o.hint)}`:""}<br>☎ ${esc(o.tel)} · zahlt ${o.payPref==="karte"?"💳 Karte":"💶 bar"}</div>`:o.type==="take"&&(o.tel||o.payPref)?`<div class="ct">${o.tel?`☎ ${esc(o.tel)} · `:""}zahlt ${o.payPref==="karte"?"💳 Karte":"💶 bar"}</div>`:"";
+const contact=o=>o.type==="del"?`<div class="ct">📍 <b>${esc(o.street)} ${esc(o.house)}</b>, ${esc(o.city)}${o.hint?`<br>📝 ${esc(o.hint)}`:""}<br>☎ ${esc(o.tel)} · zahlt 💶 bar</div>`:o.type==="take"&&(o.tel||o.payPref)?`<div class="ct">${o.tel?`☎ ${esc(o.tel)} · `:""}zahlt ${o.payPref==="karte"?"💳 Karte":"💶 bar"}</div>`:"";
 function startOrder(info){
   cur={...info,lines:[]};timing="0";kind="food";cat="piz";
   const b=$("#oBadge");b.textContent=TL[info.type];b.className="badge "+info.type;
@@ -673,11 +675,12 @@ function addLine(it,qty,opts,unit,note){
 }
 /* item options sheet */
 function custom(it){
+  const sizes=(it.sizes||[]).concat(cur&&cur.type==="del"&&it.delSizes?it.delSizes:[]);
   const st={qty:1,size:0,choice:it.choice?it.choice[1][0]:"",pz:0,extras:[],dress:OPT.dressings[0],small:false,side:OPT.fishSides[0],cook:OPT.steakCooking[Math.floor(OPT.steakCooking.length/2)]||"",notes:[]};
   const isBlech=it.flag==="blech",isPizza=it.c==="piz"&&!isBlech,isSal=it.c==="sal",isFis=it.c==="fis",isSteak=it.flag==="steak";
   const row=(key,arr,label)=>`<div class="fld"><label>${label}</label><div class="opts" data-g="${key}">${arr.map((a,i)=>`<button class="opt" data-v="${esc(a[0])}" data-i="${i}">${esc(a[0])}${a[1]?` <small>${a[1]}</small>`:""}</button>`).join("")}</div></div>`;
   let body=`<p class="desc">${esc(it.d)}${it.d?" · ":""}${priceLabel(it)}</p>`;
-  if(it.sizes)body+=row("size",it.sizes.map(s=>[s[0],eur(s[1])]),"Größe");
+  if(sizes.length)body+=row("size",sizes.map(s=>[s[0],s[1]==null?"Preis fehlt":eur(s[1])]),"Größe");
   if(it.choice)body+=row("choice",it.choice[1].map(c=>[c]),esc(it.choice[0]));
   if(isPizza)body+=row("pz",[["Ø 28 cm"],[OPT.pizzaSmallLabel,"−"+eur(OPT.pizzaSmallDiscount)]],"Größe")+row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isBlech)body+=row("ex",PREM.concat(TOP).map(x=>[x,"+"+eur(OPT.blechExtraPrice)]),"Weitere Zutaten");
@@ -687,17 +690,17 @@ function custom(it){
   const oc=ohneChips(it);if(oc.length)body+=row("nt",oc.map(n=>[n]),"Ohne (Zutat weglassen)");
   body+=row("nt",extraNotes(it).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
   openSheet((it.kind==="drink"?"🥤 ":"")+it.n+" · "+it.name,body,`<button class="primary" id="cAdd"></button>`);
-  const unit=()=>{let p=it.sizes?it.sizes[st.size][1]:it.p;if(isPizza&&st.pz)p-=OPT.pizzaSmallDiscount;if(isSal&&st.small)p-=OPT.saladSmallDiscount;st.extras.forEach(x=>p+=isBlech?OPT.blechExtraPrice:PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice);return p};
+  const unit=()=>{let p=sizes.length?sizes[st.size][1]:it.p;if(isPizza&&st.pz)p-=OPT.pizzaSmallDiscount;if(isSal&&st.small)p-=OPT.saladSmallDiscount;st.extras.forEach(x=>p+=isBlech?OPT.blechExtraPrice:PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice);return p};
   const isOn=(k,v,i)=>k==="size"?st.size===i:k==="choice"?st.choice===v:k==="pz"?st.pz===i:k==="ex"?st.extras.includes(v):k==="dress"?st.dress===v:k==="small"?st.small===(i===1):k==="side"?st.side===v:k==="cook"?st.cook===v:k==="nt"?st.notes.includes(v):false;
-  const sync=()=>{$("#shB").querySelectorAll("[data-g]").forEach(g=>g.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",isOn(g.dataset.g,o.dataset.v,+o.dataset.i))));$("#cQ").textContent=st.qty;$("#cAdd").textContent="Hinzufügen · "+eur(unit()*st.qty)};
+  const sync=()=>{$("#shB").querySelectorAll("[data-g]").forEach(g=>g.querySelectorAll(".opt").forEach(o=>{o.classList.toggle("on",isOn(g.dataset.g,o.dataset.v,+o.dataset.i));if(g.dataset.g==="size")o.classList.toggle("na",sizes[+o.dataset.i][1]==null)}));$("#cQ").textContent=st.qty;$("#cAdd").textContent="Hinzufügen · "+eur(unit()*st.qty)};
   $("#shB").onclick=e=>{const o=e.target.closest(".opt"),q=e.target.closest("[data-q]");
     if(q)st.qty=Math.max(1,Math.min(99,st.qty+ +q.dataset.q));
     if(o){const k=o.parentElement.dataset.g,v=o.dataset.v,i=+o.dataset.i;
-      if(k==="size")st.size=i;else if(k==="choice")st.choice=v;else if(k==="pz")st.pz=i;else if(k==="ex"||k==="nt"){const a=k==="ex"?st.extras:st.notes;const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}
+      if(k==="size"){if(sizes[i][1]==null){toast("Für diese Größe ist noch kein Preis festgelegt","bad");return}st.size=i}else if(k==="choice")st.choice=v;else if(k==="pz")st.pz=i;else if(k==="ex"||k==="nt"){const a=k==="ex"?st.extras:st.notes;const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}
       else if(k==="dress")st.dress=v;else if(k==="small")st.small=i===1;else if(k==="side")st.side=v;else if(k==="cook")st.cook=v}
     sync()};
   $("#cAdd").onclick=()=>{
-    const o=[];if(it.sizes)o.push(it.sizes[st.size][0]);if(it.choice)o.push(st.choice);if(isPizza&&st.pz)o.push(OPT.pizzaSmallLabel);if(st.extras.length)o.push("+ "+st.extras.join(", "));if(isSal){o.push(st.dress);if(st.small)o.push("klein")}if(isFis)o.push("Beilage: "+st.side);if(isSteak)o.push(st.cook);
+    const o=[];if(sizes.length)o.push(sizes[st.size][0]);if(it.choice)o.push(st.choice);if(isPizza&&st.pz)o.push(OPT.pizzaSmallLabel);if(st.extras.length)o.push("+ "+st.extras.join(", "));if(isSal){o.push(st.dress);if(st.small)o.push("klein")}if(isFis)o.push("Beilage: "+st.side);if(isSteak)o.push(st.cook);
     const free=$("#cFree").value.trim();closeSheet();addLine(it,st.qty,o.join(" · "),unit(),st.notes.concat(free?[free]:[]).join(", "));$("#qaIn").value="";qaUpdate();
   };
   sync();
@@ -774,7 +777,7 @@ function paySheet(o){
       `<p class="lbl" style="margin-top:14px">Rechnung</p><ul class="bill">${[...agg.values()].map(i=>`<li><span>${i.qty}×</span><span>${esc(i.name)}${i.opts?` <small style="color:var(--mute)">(${esc(i.opts)})</small>`:""}</span><b>${eur(i.qty*i.unit)}</b></li>`).join("")}</ul><div class="bigsum"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
     $("#shF").querySelectorAll("button").forEach(b=>b.disabled=!sel.length);
   };
-  openSheet("Bezahlung · "+who(o),"",o.payPref==="karte"?`<button class="btn" data-m="bar">💶 Bar bezahlt</button><button class="btn a" data-m="karte">💳 Karte bezahlt</button>`:`<button class="btn g" data-m="bar">💶 Bar bezahlt</button><button class="btn" data-m="karte">💳 Karte bezahlt</button>`);
+  openSheet("Bezahlung · "+who(o),"",o.type==="del"?`<button class="btn g" data-m="bar">💶 Bar bezahlt</button>`:o.payPref==="karte"?`<button class="btn" data-m="bar">💶 Bar bezahlt</button><button class="btn a" data-m="karte">💳 Karte bezahlt</button>`:`<button class="btn g" data-m="bar">💶 Bar bezahlt</button><button class="btn" data-m="karte">💳 Karte bezahlt</button>`);
   $("#shB").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const id=b.dataset.g;chosen.has(id)?chosen.delete(id):chosen.add(id);draw()};
   $("#shF").onclick=async e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#shF").querySelectorAll("button").forEach(x=>x.disabled=true);
     const now=Date.now(),sel=group.filter(x=>chosen.has(x.id)),sum=sel.reduce((s,x)=>s+x.total,0);let ok=true;

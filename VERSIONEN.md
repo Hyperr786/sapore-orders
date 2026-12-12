@@ -1,0 +1,19 @@
+# Versionen & Speicherpunkte
+
+Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch angelegt
+(`speicherpunkt/…`). Damit kann man jederzeit auf den Stand davor zurück.
+
+| Speicherpunkt (Branch) | Stand vor … |
+|---|---|
+| `speicherpunkt/2026-12-12a-vor-lieferung-bar-1l` | Lieferung nur Bar, 1-l-Flaschen für Lieferung |
+
+## Zurück auf einen Speicherpunkt
+
+**Schnell (Website):** vercel.com → Projekt *sapore-italiano-orders* → **Deployments** →
+beim gewünschten älteren Deployment **⋯ → Promote to Production** (bzw. „Instant Rollback“).
+
+**Dauerhaft (Code):** auf GitHub den Speicherpunkt-Branch öffnen und dessen Dateien
+nach `main` übernehmen – oder Claude sagen: „Setz zurück auf Speicherpunkt …“.
+
+**Offline-Version:** zu jedem Speicherpunkt gibt es die passende ZIP
+(`Sapore-Lokal_<Speicherpunkt>.zip`).
