@@ -456,12 +456,15 @@ input,textarea{font:inherit;color:inherit}
 const CFG=Object.assign({restaurant:"Sapore Italiano",supabaseUrl:"",supabaseAnonKey:"",staff:[{name:"Sahil",pin:"1111"}],kitchenPin:"0000",chefPin:"9999",tables:30,drinksToKitchen:false},window.APP_CONFIG||{});
 const MN=window.MENU||{foodCats:[],drinkCats:[],food:[],drinks:[]};
 const ITEMS=[];
-MN.food.forEach((a,i)=>ITEMS.push({k:"f"+i,n:a[0],kind:"food",c:a[1],name:a[2],p:a[3],d:a[4]||"",flag:a[5]||"",sizes:null,choice:null}));
+MN.food.forEach((a,i)=>ITEMS.push({k:"f"+i,n:a[0],kind:"food",c:a[1],name:a[2],p:a[3],d:a[4]||"",flag:a[5]||"",ohne:Array.isArray(a[6])?a[6]:[],sizes:null,choice:null}));
 MN.drinks.forEach((a,i)=>{const s=Array.isArray(a[3])?a[3]:null;ITEMS.push({k:"d"+i,n:a[0],kind:"drink",c:a[1],name:a[2],p:s?s[0][1]:a[3],sizes:s,d:a[4]||"",choice:a[5]||null})});
 const BYK=new Map(ITEMS.map(i=>[i.k,i]));
 const OPT=Object.assign({pizzaSmallLabel:"Ø 24 cm",pizzaSmallDiscount:1,extrasPremium:["Parmaschinken","Gamberetti","Hähnchen"],extrasPremiumPrice:3,extrasNormal:["Salami","Schinken","Pilze","Zwiebeln","Paprika","Oliven","Peperoni","Knoblauch"],extrasNormalPrice:1.7,blechExtraPrice:5.5,dressings:["Joghurt","Cocktail","Essig-Öl"],saladSmallDiscount:1,fishSides:["Nudeln","Salat","Gemüse"],steakCooking:["Blutig","Medium","Durch"]},MN.options||{});
 const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal;
-const NOTES_F=["ohne Zwiebeln","ohne Knoblauch","extra scharf","ohne Käse","gut durch"];
+const NOTES_F=["extra scharf"];
+const ohneChips=it=>it&&it.kind!=="drink"?(it.ohne||[]).map(x=>"ohne "+x):[];
+const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?NOTES_D:it.c==="piz"?["gut durchgebacken","extra scharf"]:NOTES_F;
+const allNotes=it=>ohneChips(it).concat(extraNotes(it));
 const NOTES_D=["mit Eis","ohne Eis","mit Zitrone","Strohhalm"];
 
 /* ================= Helpers ================= */
@@ -665,7 +668,7 @@ $("#qaForm").addEventListener("submit",e=>{e.preventDefault();const m=matches();
 function choose(it){if(it.kind==="drink"&&!it.sizes&&!it.choice){addLine(it,1,"",it.p,"");$("#qaIn").value="";qaUpdate();return}custom(it)}
 function addLine(it,qty,opts,unit,note){
   const key=it.k+"|"+opts+"|"+note;const ex=cur.lines.find(l=>l.key===key);
-  if(ex)ex.qty+=qty;else cur.lines.push({key,n:it.n,name:it.name,kind:it.kind,cat:it.c,qty,unit:Math.round(unit*100)/100,opts,note});
+  if(ex)ex.qty+=qty;else cur.lines.push({key,ik:it.k,n:it.n,name:it.name,kind:it.kind,cat:it.c,qty,unit:Math.round(unit*100)/100,opts,note});
   renderLines();toast(qty+"× "+it.name+" hinzugefügt","ok");
 }
 /* item options sheet */
@@ -681,7 +684,8 @@ function custom(it){
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
-  body+=row("nt",(it.kind==="drink"?NOTES_D:NOTES_F).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
+  const oc=ohneChips(it);if(oc.length)body+=row("nt",oc.map(n=>[n]),"Ohne (Zutat weglassen)");
+  body+=row("nt",extraNotes(it).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
   openSheet((it.kind==="drink"?"🥤 ":"")+it.n+" · "+it.name,body,`<button class="primary" id="cAdd"></button>`);
   const unit=()=>{let p=it.sizes?it.sizes[st.size][1]:it.p;if(isPizza&&st.pz)p-=OPT.pizzaSmallDiscount;if(isSal&&st.small)p-=OPT.saladSmallDiscount;st.extras.forEach(x=>p+=isBlech?OPT.blechExtraPrice:PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice);return p};
   const isOn=(k,v,i)=>k==="size"?st.size===i:k==="choice"?st.choice===v:k==="pz"?st.pz===i:k==="ex"?st.extras.includes(v):k==="dress"?st.dress===v:k==="small"?st.small===(i===1):k==="side"?st.side===v:k==="cook"?st.cook===v:k==="nt"?st.notes.includes(v):false;
@@ -700,7 +704,7 @@ function custom(it){
 }
 /* edit an order line */
 function editLine(i){
-  const l=cur.lines[i],notes=l.kind==="drink"?NOTES_D:NOTES_F;let q=l.qty,nt=l.note?l.note.split(", "):[];
+  const l=cur.lines[i],notes=l.ik?allNotes(BYK.get(l.ik)):(l.kind==="drink"?NOTES_D:NOTES_F);let q=l.qty,nt=l.note?l.note.split(", "):[];
   openSheet(l.n+" · "+l.name,`${l.opts?`<p class="desc">${esc(l.opts)}</p>`:""}<div class="fld"><label>Hinweis</label><div class="opts">${notes.map(n=>`<button class="opt" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div></div><div class="fld"><textarea id="eFree" placeholder="Eigener Hinweis …">${esc(nt.filter(n=>!notes.includes(n)).join(", "))}</textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="eQ"></span><button data-q="1">+</button></div></div>`,`<button class="btn warn" id="eDel">Entfernen</button><button class="primary" id="eOk">Speichern</button>`);
   const sync=()=>{$("#eQ").textContent=q;$("#shB").querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",nt.includes(o.dataset.v)))};
   $("#shB").onclick=e=>{const o=e.target.closest(".opt"),b=e.target.closest("[data-q]");if(b)q=Math.max(1,Math.min(99,q+ +b.dataset.q));if(o){const v=o.dataset.v,j=nt.indexOf(v);j<0?nt.push(v):nt.splice(j,1)}sync()};
