@@ -469,7 +469,7 @@ const OPT=Object.assign({pizzaSmallLabel:"Ø 24 cm",pizzaSmallDiscount:1,extrasP
 const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal;
 const NOTES_F=["extra scharf"];
 const ohneChips=it=>it&&it.kind!=="drink"?(it.ohne||[]).map(x=>"ohne "+x):[];
-const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?NOTES_D:it.c==="piz"?["gut durchgebacken","extra scharf"]:NOTES_F;
+const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?NOTES_D:it.c==="piz"?["knusprig","extra scharf"]:NOTES_F;
 const allNotes=it=>ohneChips(it).concat(it&&it.kind!=="drink"?["⚠ ALLERGIE"]:[]).concat(extraNotes(it));
 const NOTES_D=["mit Eis","ohne Eis","mit Zitrone","Strohhalm"];
 

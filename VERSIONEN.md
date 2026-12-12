@@ -8,6 +8,8 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12a-vor-lieferung-bar-1l` | Lieferung nur Bar, 1-l-Flaschen für Lieferung |
 | `speicherpunkt/2026-12-12b-vor-belag-entfernen` | „Belag entfernen“-Bereich mit Allergie-Markierung |
 | `speicherpunkt/2026-12-12c-vor-ohne-schreibweise` | Einheitliche Schreibweise „ohne Tomatensoße“ |
+| `speicherpunkt/2026-12-12d-vor-extra-lachs` | Lachs als Extra-Belag (3,00 €) |
+| `speicherpunkt/2026-12-12e-vor-knusprig` | „gut durchgebacken“ → „knusprig“ |
 
 ## Zurück auf einen Speicherpunkt
 
