@@ -17,6 +17,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12j-vor-beilagen` | Beilagen Pasta/Salat/gegrilltes Gemüse bei Fisch & Fleisch |
 | `speicherpunkt/2026-12-12k-vor-hinweise-pruefung` | Hinweise aller Gerichte geprüft; Dessert ohne „extra scharf“ |
 | `speicherpunkt/2026-12-12l-vor-dessert-alkoholfrei` | Desserts: nur Hinweis „alkoholfrei“ |
+| `speicherpunkt/2026-12-12m-vor-doppel-espresso` | Doppel Espresso 5,80 €, Kaffee mit Milch-Auswahl |
 
 ## Zurück auf einen Speicherpunkt
 

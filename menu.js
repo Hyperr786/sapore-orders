@@ -166,7 +166,7 @@ window.MENU = {
 
   drinks: [
     // Heiße Getränke
-    [1,"hot","Kaffee",3.2],[2,"hot","Espresso",2.9],[3,"hot","Cappuccino",3.9],[4,"hot","Latte Macchiato",3.9],
+    [1,"hot","Kaffee",3.2,"",["Milch",["ohne Milch","etwas Milch","mit Milch"]]],[2,"hot","Espresso",2.9],[57,"hot","Doppel Espresso",5.8],[3,"hot","Cappuccino",3.9],[4,"hot","Latte Macchiato",3.9],
     [5,"hot","Tee",2.9,"",["Sorte",["Kamille","Schwarz","Grün","Pfefferminze","Früchte"]]],
     // Biere
     [6,"bier","Pott's Land vom Fass",[["0,3 l",3.9],["0,5 l",5.9]]],
