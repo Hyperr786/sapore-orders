@@ -329,6 +329,7 @@ ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;l
 .nt.no{background:light-dark(#fde8e8,#3a1616)!important;color:#c62828!important;font-weight:800;padding:2px 8px;border-radius:8px}
 .nt.al{background:#c62828!important;color:#fff!important;font-weight:900;padding:3px 9px;border-radius:8px}
 .tki .nt.al{font-size:16px;font-weight:900}.nt.al b{font-weight:900;text-decoration:underline}
+.iinfo{background:#fff4e0;border:1.5px solid #e08a00;color:#8a5200;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15.5px;margin:6px 0 4px}
 .algf label{color:#c62828!important;font-weight:800}.algf input{width:100%;height:48px;border:2px solid #c62828;border-radius:12px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}.algf input::placeholder{color:#c62828;opacity:.55}
 .tk.alg{border:2px solid #c62828}.algbar{background:#c62828;color:#fff;font-weight:800;padding:6px 14px;font-size:15px}
 .tki .nt{display:inline-block;margin-top:4px;background:var(--accSoft);color:var(--acc);font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}
@@ -552,7 +553,9 @@ const SOUPX=(OPT.soupExtras||PREM.concat(TOP)).filter(x=>PREM.includes(x)||TOP.i
 const NOTES_F=["extra scharf"];
 const PASTA_OHNE=OPT.pastaOhne||[];
 const ohneChips=it=>{if(!it||it.kind==="drink")return[];const l=(it.ohne||[]).slice();if(it.c==="pas")PASTA_OHNE.forEach(x=>{if(!l.includes(x))l.push(x)});return l.map(x=>"ohne "+x)};
-const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?(it.c==="hot"?[]:NOTES_D):it.c==="des"?["alkoholfrei"]:it.c==="piz"?["knusprig","extra scharf"]:NOTES_F;
+const DESN=OPT.dessertNotes||{},INFO=OPT.itemInfo||{};
+const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?(it.c==="hot"?[]:NOTES_D):it.c==="des"?(DESN[it.n]||["alkoholfrei"]):it.c==="piz"?(OPT.pizzaNotes||["knusprig","extra scharf"]):(it.c==="ant"&&it.n===6&&OPT.paneNotes)?OPT.paneNotes:NOTES_F;
+const infoOf=it=>it&&it.kind==="food"&&it.c==="des"?INFO[it.n]||"":"";
 const allNotes=it=>ohneChips(it).concat(it&&it.kind!=="drink"&&it.c!=="des"?["⚠ ALLERGIE"]:[]).concat(extraNotes(it));
 const NOTES_D=["mit Eis","ohne Eis","mit Zitrone","Strohhalm"];
 
@@ -914,7 +917,7 @@ function custom(it){
   const st={sauces:[],qty:1,size:0,choice:it.choice?it.choice[1][0]:"",pz:0,extras:[],dress:OPT.dressings[0],small:false,side:OPT.fishSides[0],cook:OPT.steakCooking[Math.floor(OPT.steakCooking.length/2)]||"",notes:[]};
   const isBlech=it.flag==="blech",isPizza=it.c==="piz"&&!isBlech,isPasta=it.c==="pas",isSal=it.c==="sal",isFis=it.c==="fis"||it.c==="fle",isSteak=it.flag==="steak";
   const row=(key,arr,label)=>`<div class="fld"><label>${label}</label><div class="opts" data-g="${key}">${arr.map((a,i)=>`<button class="opt" data-v="${esc(a[0])}" data-i="${i}">${esc(a[0])}${a[1]?` <small>${a[1]}</small>`:""}</button>`).join("")}</div></div>`;
-  let body=`<p class="desc">${esc(it.d)}${it.d?" · ":""}${priceLabel(it)}</p>`;
+  let body=`<p class="desc">${esc(it.d)}${it.d?" · ":""}${priceLabel(it)}</p>${infoOf(it)?`<p class="iinfo">ℹ ${esc(infoOf(it))}</p>`:""}`;
   if(sizes.length)body+=row("size",sizes.map(s=>[s[0],s[1]==null?"Preis fehlt":eur(s[1])]),"Größe");
   if(it.choice)body+=row("choice",it.choice[1].map(c=>[c]),esc(it.choice[0]));
   if(isPizza)body+=row("pz",[["Ø 28 cm"],[OPT.pizzaSmallLabel,"−"+eur(OPT.pizzaSmallDiscount)]],"Größe")+row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");

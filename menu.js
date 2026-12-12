@@ -19,6 +19,14 @@ window.MENU = {
     pastaOhne: ["Tomatensoße","Sahnesoße","Tomatensahnesoße","Currysahnesoße"],  // bei ALLEN Pasta-Gerichten als "ohne …"-Knopf
     dressings: ["Joghurt","Cocktail","Essig-Öl","Balsamico"], saladSmallDiscount: 1.0,
     soupBread: ["mit Brot","ohne Brot"],  // Auswahl bei allen Suppen (im Preis enthalten)
+    // Hinweise laut „Website Überarbeitung.pdf“ (Vorgaben des Chefs)
+    pizzaNotes: ["knusprig","extra scharf","geschnitten","für Kinder"],   // alle Pizzen
+    paneNotes: ["extra scharf","geschnitten","für Kinder"],                // 6 Pizza Pane con Aglio
+    dessertNotes: { 117: ["alkoholfrei","mit Kaffee"], 118: ["alkoholfrei"], 119: [] },  // Tiramisu, Panna Cotta, Zabaglione
+    itemInfo: {                                                             // Info für den Kellner (kein Bestell-Hinweis)
+      118: "Nicht laktosefrei – bei Laktose bitte den Gast darauf hinweisen",
+      119: "Enthält Alkohol – alkoholfrei nicht möglich"
+    },
     fishSides: ["Pasta","Salat","gegrilltes Gemüse"],  // Beilage bei allen Fisch- UND Fleischgerichten (im Preis enthalten)
     steakCooking: ["Blutig","Medium","Durch"]
   },
