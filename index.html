@@ -442,11 +442,12 @@ ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;l
 .favs .fl{flex:none;font-size:13px;font-weight:800;color:var(--mute)}
 .favs button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:14.5px;white-space:nowrap}
 .favs button b{color:var(--acc);margin-right:3px}.favs button.dr b{color:var(--blue)}
-.ctabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px;scrollbar-width:none}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .ctabs button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;font-size:15.5px;font-weight:700}
 .ctabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .privacy{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--green);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;margin-bottom:16px}
-.ccrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.ccrow .srch{flex:1 1 240px}.ccrow .btn{height:52px;flex:0 0 auto}
+.ccrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.ccrow .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}.ccrow .srch{flex:1 1 240px}.ccrow .btn{height:52px;flex:0 0 auto}
 .cc .ct{margin-top:6px}.cc .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tag{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--line);color:var(--ink);margin-right:4px}
 .tag.g{background:var(--greenSoft);color:var(--green)}.tag.w{background:var(--warnSoft);color:var(--warn)}
