@@ -315,6 +315,10 @@ input,textarea{font:inherit;color:inherit}
 .tki li:last-child{border:0}
 .tki .q{font-size:22px;font-weight:800;min-width:34px}
 .tki .tx{flex:1}.tki .tx b{font-size:18px}.tki .tx small{display:block;color:var(--mute);font-size:14px}
+.tki .nt,.oc .nt{display:inline-block;margin-right:4px;}
+.nt.no{background:light-dark(#fde8e8,#3a1616)!important;color:#c62828!important;font-weight:800;padding:2px 8px;border-radius:8px}
+.nt.al{background:#c62828!important;color:#fff!important;font-weight:800;padding:2px 8px;border-radius:8px}
+.tk.alg{border:2px solid #c62828}.algbar{background:#c62828;color:#fff;font-weight:800;padding:6px 14px;font-size:15px}
 .tki .nt{display:inline-block;margin-top:4px;background:var(--accSoft);color:var(--acc);font-weight:800;font-size:14px;padding:3px 8px;border-radius:8px}
 .tkd{padding:0 14px 8px;font-size:13px;color:var(--mute)}
 .addr{padding:0 14px 8px;font-size:14px;color:var(--mute)}
@@ -466,7 +470,7 @@ const PREM=OPT.extrasPremium,TOP=OPT.extrasNormal;
 const NOTES_F=["extra scharf"];
 const ohneChips=it=>it&&it.kind!=="drink"?(it.ohne||[]).map(x=>"ohne "+x):[];
 const extraNotes=it=>!it?NOTES_F:it.kind==="drink"?NOTES_D:it.c==="piz"?["gut durchgebacken","extra scharf"]:NOTES_F;
-const allNotes=it=>ohneChips(it).concat(extraNotes(it));
+const allNotes=it=>ohneChips(it).concat(it&&it.kind!=="drink"?["⚠ ALLERGIE"]:[]).concat(extraNotes(it));
 const NOTES_D=["mit Eis","ohne Eis","mit Zitrone","Strohhalm"];
 
 /* ================= Helpers ================= */
@@ -602,7 +606,9 @@ const STL={new:"In der Küche",cook:"In der Küche",ready:"Fertig – abholen!",
 const STEP={new:0,cook:0,ready:1,served:2,paid:3};
 const who=o=>o.type==="dine"?"Tisch "+o.table:o.type==="take"?"Abholung"+(o.name?" · "+o.name:""):"Lieferung · "+o.name;
 const kitchenItems=o=>(o.items||[]).filter(i=>i.kind!=="drink"||CFG.drinksToKitchen);
-const itemsHtml=o=>(o.items||[]).map(i=>`<li><b>${esc(i.qty)}×</b> ${esc(i.name)}${i.opts?` <small>(${esc(i.opts)})</small>`:""}${i.note?` <span class="nt">⚑ ${esc(i.note)}</span>`:""}</li>`).join("");
+const noteHtml=n=>n?n.split(", ").map(p=>p==="⚠ ALLERGIE"?`<span class="nt al">⚠ ALLERGIE</span>`:/^ohne /i.test(p)?`<span class="nt no">✕ ${esc(p)}</span>`:`<span class="nt">⚑ ${esc(p)}</span>`).join(" "):"";
+const hasAllergy=o=>(o.items||[]).some(i=>(i.note||"").includes("⚠ ALLERGIE"));
+const itemsHtml=o=>(o.items||[]).map(i=>`<li><b>${esc(i.qty)}×</b> ${esc(i.name)}${i.opts?` <small>(${esc(i.opts)})</small>`:""}${i.note?" "+noteHtml(i.note):""}</li>`).join("");
 const isOpen=o=>o.status!=="paid"&&o.status!=="cancelled";
 
 /* ================= Waiter ================= */
@@ -687,8 +693,8 @@ function custom(it){
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage");
   if(isSteak)body+=row("cook",OPT.steakCooking.map(x=>[x]),"Garstufe");
-  const oc=ohneChips(it);if(oc.length)body+=row("nt",oc.map(n=>[n]),"Ohne (Zutat weglassen)");
-  body+=row("nt",extraNotes(it).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
+  const oc=ohneChips(it);if(it.kind!=="drink")body+=row("nt",oc.concat(["⚠ ALLERGIE"]).map(n=>[n]),oc.length?"➖ Belag entfernen (z. B. Allergie)":"➖ Allergie / Besonderheit");
+  body+=row("nt",extraNotes(it).map(n=>[n]),"Hinweis")+`<div class="fld"><textarea id="cFree" placeholder="Eigener Hinweis, z. B. ohne Nüsse …"></textarea></div><div class="fld qrow"><label>Menge</label><div class="step"><button data-q="-1">−</button><span id="cQ">1</span><button data-q="1">+</button></div></div>`;
   openSheet((it.kind==="drink"?"🥤 ":"")+it.n+" · "+it.name,body,`<button class="primary" id="cAdd"></button>`);
   const unit=()=>{let p=sizes.length?sizes[st.size][1]:it.p;if(isPizza&&st.pz)p-=OPT.pizzaSmallDiscount;if(isSal&&st.small)p-=OPT.saladSmallDiscount;st.extras.forEach(x=>p+=isBlech?OPT.blechExtraPrice:PREM.includes(x)?OPT.extrasPremiumPrice:OPT.extrasNormalPrice);return p};
   const isOn=(k,v,i)=>k==="size"?st.size===i:k==="choice"?st.choice===v:k==="pz"?st.pz===i:k==="ex"?st.extras.includes(v):k==="dress"?st.dress===v:k==="small"?st.small===(i===1):k==="side"?st.side===v:k==="cook"?st.cook===v:k==="nt"?st.notes.includes(v):false;
@@ -816,9 +822,9 @@ function openKitchen(){show("kitchen");renderKitchen();keepAwake();syncSnd()}
 function ticket(o){
   const age=(Date.now()-o.createdAt)/60000,ac2=age>25?"l":age>15?"w":"",ki=kitchenItems(o);
   const head=o.type==="dine"?`<b>Tisch ${esc(o.table)}</b><span>Im Haus</span>`:o.type==="take"?`<b>${esc(o.name||"Abholung")}</b><span>Abholung</span>`:`<b>${esc(o.name)}</b><span>Lieferung</span>`;
-  return`<div class="tk ${fresh.has(o.id)?"fresh":""}"><div class="tkh ${esc(o.type)}">${head}</div><div class="tkm"><span>#${esc(o.no)} · ${hm(o.createdAt)}</span><span class="age ${ac2}">${ago(o.createdAt)}</span></div>
+  return`<div class="tk ${fresh.has(o.id)?"fresh":""} ${hasAllergy(o)?"alg":""}"><div class="tkh ${esc(o.type)}">${head}</div>${hasAllergy(o)?`<div class="algbar">⚠ ALLERGIE – Hinweise genau beachten</div>`:""}<div class="tkm"><span>#${esc(o.no)} · ${hm(o.createdAt)}</span><span class="age ${ac2}">${ago(o.createdAt)}</span></div>
   ${o.dueAt?`<div class="due">🕒 Fertig für ${hm(o.dueAt)}</div>`:""}
-  <ul class="tki">${ki.map(i=>`<li><span class="q">${esc(i.qty)}×</span><div class="tx"><b>${esc(i.n)} ${esc(i.name)}</b>${i.opts?`<small>${esc(i.opts)}</small>`:""}${i.note?`<span class="nt">⚑ ${esc(i.note)}</span>`:""}</div></li>`).join("")}</ul>
+  <ul class="tki">${ki.map(i=>`<li><span class="q">${esc(i.qty)}×</span><div class="tx"><b>${esc(i.n)} ${esc(i.name)}</b>${i.opts?`<small>${esc(i.opts)}</small>`:""}${i.note?`<div>${noteHtml(i.note)}</div>`:""}</div></li>`).join("")}</ul>
   <div class="tka"><button class="btn g big" data-done="${esc(o.id)}">✓ Fertig</button></div></div>`;
 }
 function renderKitchen(){

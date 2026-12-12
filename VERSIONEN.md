@@ -6,6 +6,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | Speicherpunkt (Branch) | Stand vor … |
 |---|---|
 | `speicherpunkt/2026-12-12a-vor-lieferung-bar-1l` | Lieferung nur Bar, 1-l-Flaschen für Lieferung |
+| `speicherpunkt/2026-12-12b-vor-belag-entfernen` | „Belag entfernen“-Bereich mit Allergie-Markierung |
 
 ## Zurück auf einen Speicherpunkt
 
