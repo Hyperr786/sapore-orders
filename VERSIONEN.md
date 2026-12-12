@@ -10,6 +10,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12c-vor-ohne-schreibweise` | Einheitliche Schreibweise „ohne Tomatensoße“ |
 | `speicherpunkt/2026-12-12d-vor-extra-lachs` | Lachs als Extra-Belag (3,00 €) |
 | `speicherpunkt/2026-12-12e-vor-knusprig` | „gut durchgebacken“ → „knusprig“ |
+| `speicherpunkt/2026-12-12f-vor-pasta-extras` | Extra-Beläge auch bei Pasta |
 
 ## Zurück auf einen Speicherpunkt
 

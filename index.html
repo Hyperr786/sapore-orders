@@ -683,12 +683,13 @@ function addLine(it,qty,opts,unit,note){
 function custom(it){
   const sizes=(it.sizes||[]).concat(cur&&cur.type==="del"&&it.delSizes?it.delSizes:[]);
   const st={qty:1,size:0,choice:it.choice?it.choice[1][0]:"",pz:0,extras:[],dress:OPT.dressings[0],small:false,side:OPT.fishSides[0],cook:OPT.steakCooking[Math.floor(OPT.steakCooking.length/2)]||"",notes:[]};
-  const isBlech=it.flag==="blech",isPizza=it.c==="piz"&&!isBlech,isSal=it.c==="sal",isFis=it.c==="fis",isSteak=it.flag==="steak";
+  const isBlech=it.flag==="blech",isPizza=it.c==="piz"&&!isBlech,isPasta=it.c==="pas",isSal=it.c==="sal",isFis=it.c==="fis",isSteak=it.flag==="steak";
   const row=(key,arr,label)=>`<div class="fld"><label>${label}</label><div class="opts" data-g="${key}">${arr.map((a,i)=>`<button class="opt" data-v="${esc(a[0])}" data-i="${i}">${esc(a[0])}${a[1]?` <small>${a[1]}</small>`:""}</button>`).join("")}</div></div>`;
   let body=`<p class="desc">${esc(it.d)}${it.d?" · ":""}${priceLabel(it)}</p>`;
   if(sizes.length)body+=row("size",sizes.map(s=>[s[0],s[1]==null?"Preis fehlt":eur(s[1])]),"Größe");
   if(it.choice)body+=row("choice",it.choice[1].map(c=>[c]),esc(it.choice[0]));
   if(isPizza)body+=row("pz",[["Ø 28 cm"],[OPT.pizzaSmallLabel,"−"+eur(OPT.pizzaSmallDiscount)]],"Größe")+row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
+  if(isPasta)body+=row("ex",PREM.map(x=>[x,"+"+eur(OPT.extrasPremiumPrice)]).concat(TOP.map(x=>[x,"+"+eur(OPT.extrasNormalPrice)])),"Extra Belag");
   if(isBlech)body+=row("ex",PREM.concat(TOP).map(x=>[x,"+"+eur(OPT.blechExtraPrice)]),"Weitere Zutaten");
   if(isSal)body+=row("dress",OPT.dressings.map(x=>[x]),"Dressing")+row("small",[["Normal"],["Klein","−"+eur(OPT.saladSmallDiscount)]],"Größe");
   if(isFis)body+=row("side",OPT.fishSides.map(x=>[x]),"Beilage");
