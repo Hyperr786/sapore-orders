@@ -27,6 +27,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12t-vor-strikt-unterlagen` | Nur Vorgaben des Chefs: eigene Suppen-Extraliste und angenommener 1-l-Preis (4,50 €) zurückgenommen – Suppen wieder mit allen Extras, 1-l-Flaschen gesperrt bis der Chef den Preis einträgt |
 | `speicherpunkt/2026-12-12u-vor-allergie-feld` | Allergien (Website Überarbeitung.pdf): Feld „⚠ Allergien direkt eintragen“ bei jedem Gericht mit Allergie-Option (auch beim Bearbeiten), Küche zeigt die Allergien rot und fett, auch im roten Balken |
 | `speicherpunkt/2026-12-12v-vor-pizza-dessert-hinweise` | Website Überarbeitung.pdf: Pizza + Pizza Pane Hinweise „geschnitten“ und „für Kinder“, Tiramisu „alkoholfrei“/„mit Kaffee“, Panna Cotta „alkoholfrei“ + Info „nicht laktosefrei“, Zabaglione ohne „alkoholfrei“ + Info „enthält Alkohol“ |
+| `speicherpunkt/2026-12-12w-vor-timer` | Website Überarbeitung.pdf: Timer läuft live bei Abholung/Lieferung (seit Bestellung) bzw. als Countdown bis zur Wunschzeit, rot wenn überfällig – in Küche und bei „Aktuell“ |
 
 ## Zurück auf einen Speicherpunkt
 
