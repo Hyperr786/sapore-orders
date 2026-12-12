@@ -28,6 +28,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12u-vor-allergie-feld` | Allergien (Website Überarbeitung.pdf): Feld „⚠ Allergien direkt eintragen“ bei jedem Gericht mit Allergie-Option (auch beim Bearbeiten), Küche zeigt die Allergien rot und fett, auch im roten Balken |
 | `speicherpunkt/2026-12-12v-vor-pizza-dessert-hinweise` | Website Überarbeitung.pdf: Pizza + Pizza Pane Hinweise „geschnitten“ und „für Kinder“, Tiramisu „alkoholfrei“/„mit Kaffee“, Panna Cotta „alkoholfrei“ + Info „nicht laktosefrei“, Zabaglione ohne „alkoholfrei“ + Info „enthält Alkohol“ |
 | `speicherpunkt/2026-12-12w-vor-timer` | Website Überarbeitung.pdf: Timer läuft live bei Abholung/Lieferung (seit Bestellung) bzw. als Countdown bis zur Wunschzeit, rot wenn überfällig – in Küche und bei „Aktuell“ |
+| `speicherpunkt/2026-12-12x-vor-trinkgeld-storno` | Website Überarbeitung.pdf: Trinkgeld beim Bezahlen eintragen (Chef: Kachel, Service-Team, Zahlungen, PDF), Stornos beim Chef komplett rot, Kellner-Name beim Chef groß und fett |
 
 ## Zurück auf einen Speicherpunkt
 

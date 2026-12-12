@@ -261,6 +261,14 @@ input,textarea{font:inherit;color:inherit}
 .prog div::before{content:"";display:block;height:5px;border-radius:9px;background:var(--line);margin-bottom:4px}
 .prog div.on::before{background:var(--green)}.prog div.cur{color:var(--ink)}
 .oc .meta{color:var(--mute);font-size:14px;margin:6px 0 10px}
+.kn{font-weight:900;color:var(--ink)}.kn.big{font-size:18px;margin-top:6px}
+.tipv{color:var(--green);font-weight:800}
+.oc.storno{background:#fde8e8;border:2px solid #c62828}.oc.storno .who,.oc.storno .kn,.oc.storno .meta,.oc.storno li{color:#b71c1c}
+.oc.storno .st.cancelled{background:#c62828;color:#fff}
+.oc.storno .wait{background:#c62828!important;color:#fff!important;font-weight:900}.oc.storno .tl li.on i{background:#c62828!important}.oc.storno .tl li,.oc.storno .tl b{color:#b71c1c}
+.tile.tip b{color:var(--green)}
+.br.stf .nm{font-weight:900;font-size:16.5px;color:var(--ink)}
+.tipf input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:18px;font-weight:700;background:var(--card);color:var(--ink)}
 .oc ul{margin:0;padding:0;list-style:none;font-size:15px}
 .oc li{padding:3px 0}.oc li small{color:var(--mute)}.oc li .nt{color:var(--acc);font-weight:600}
 .oc .tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-weight:700}
@@ -1014,20 +1022,23 @@ $("#nowList").addEventListener("click",e=>{
 function paySheet(o){
   if(!o)return;
   const group=o.type==="dine"?ORD.filter(x=>x.type==="dine"&&x.table===o.table&&isOpen(x)):[o];
-  const chosen=new Set(group.filter(x=>x.status==="served"||x.id===o.id).map(x=>x.id));
+  const chosen=new Set(group.filter(x=>x.status==="served"||x.id===o.id).map(x=>x.id));let tipV="";
   const draw=()=>{
     const sel=group.filter(x=>chosen.has(x.id)),sum=sel.reduce((s,x)=>s+x.total,0);
     const agg=new Map();sel.forEach(x=>x.items.forEach(i=>{const k=i.name+"|"+i.opts+"|"+i.unit;const a=agg.get(k)||{...i,qty:0};a.qty+=i.qty;agg.set(k,a)}));
     $("#shB").innerHTML=(group.length>1?`<p class="lbl">Bestellungen von ${esc(who(o))}</p>`+group.map(x=>`<button class="pick ${chosen.has(x.id)?"on":""}" data-g="${esc(x.id)}"><i>${chosen.has(x.id)?"✓":""}</i><span><b>#${esc(x.no)} · ${hm(x.createdAt)}</b><small>${esc(STL[x.status])} · ${x.items.reduce((s,i)=>s+i.qty,0)} Artikel</small></span><b>${eur(x.total)}</b></button>`).join(""):"")+
-      `<p class="lbl" style="margin-top:14px">Rechnung</p><ul class="bill">${[...agg.values()].map(i=>`<li><span>${i.qty}×</span><span>${esc(i.name)}${i.opts?` <small style="color:var(--mute)">(${esc(i.opts)})</small>`:""}</span><b>${eur(i.qty*i.unit)}</b></li>`).join("")}</ul><div class="bigsum"><span>Gesamt</span><span>${eur(sum)}</span></div>`;
+      `<p class="lbl" style="margin-top:14px">Rechnung</p><ul class="bill">${[...agg.values()].map(i=>`<li><span>${i.qty}×</span><span>${esc(i.name)}${i.opts?` <small style="color:var(--mute)">(${esc(i.opts)})</small>`:""}</span><b>${eur(i.qty*i.unit)}</b></li>`).join("")}</ul><div class="bigsum"><span>Gesamt</span><span>${eur(sum)}</span></div><div class="fld tipf"><label for="pTip">💰 Trinkgeld (optional)</label><input id="pTip" inputmode="decimal" autocomplete="off" placeholder="z. B. 2,00" value="${esc(tipV)}"></div>`;
+    $("#pTip").oninput=e=>{tipV=e.target.value};
     $("#shF").querySelectorAll("button").forEach(b=>b.disabled=!sel.length);
   };
   openSheet("Bezahlung · "+who(o),"",o.type==="del"?`<button class="btn g" data-m="bar">💶 Bar bezahlt</button>`:o.payPref==="karte"?`<button class="btn" data-m="bar">💶 Bar bezahlt</button><button class="btn a" data-m="karte">💳 Karte bezahlt</button>`:`<button class="btn g" data-m="bar">💶 Bar bezahlt</button><button class="btn" data-m="karte">💳 Karte bezahlt</button>`);
   $("#shB").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const id=b.dataset.g;chosen.has(id)?chosen.delete(id):chosen.add(id);draw()};
   $("#shF").onclick=async e=>{const b=e.target.closest("[data-m]");if(!b)return;$("#shF").querySelectorAll("button").forEach(x=>x.disabled=true);
+    const tip=tipV.trim()?num(tipV):0;if(!(tip>=0)){toast("Trinkgeld bitte als Betrag eingeben, z. B. 2,00","bad");$("#shF").querySelectorAll("button").forEach(x=>x.disabled=false);return}
     const now=Date.now(),sel=group.filter(x=>chosen.has(x.id)),sum=sel.reduce((s,x)=>s+x.total,0);let ok=true;
-    for(const x of sel){ok=await save(()=>B.patch(x.id,{status:"paid",paidAt:now,pay:b.dataset.m,servedAt:x.servedAt||now}))&&ok}
-    closeSheet();if(ok)toast(who(o)+" bezahlt · "+eur(sum)+(b.dataset.m==="bar"?" bar":" mit Karte"),"ok");
+    /* Trinkgeld einmal pro Bezahlvorgang – bei der ersten gewählten Bestellung gespeichert */
+    for(const [ix,x] of sel.entries()){const p={status:"paid",paidAt:now,pay:b.dataset.m,servedAt:x.servedAt||now};if(ix===0&&tip>0)p.tip=tip;ok=await save(()=>B.patch(x.id,p))&&ok}
+    closeSheet();if(ok)toast(who(o)+" bezahlt · "+eur(sum)+(b.dataset.m==="bar"?" bar":" mit Karte")+(tip>0?" · 💰 "+eur(tip)+" Trinkgeld":""),"ok");
   };
   draw();
 }
@@ -1052,7 +1063,7 @@ function histCards(list,q,f){
     return String(o.table||"")===q||String(o.no)===q||(o.name||"").toLowerCase().includes(q)||(o.tel||"").replace(/\s/g,"").includes(q.replace(/\s/g,""))||(o.street||"").toLowerCase().includes(q)||(o.staff||"").toLowerCase().includes(q)||(o.items||[]).some(i=>i.name.toLowerCase().includes(q));
   }).sort((a,b)=>b.createdAt-a.createdAt);
   if(!out.length)return`<div class="empty">${list.length?"Keine passende Bestellung gefunden.":"Noch keine Bestellungen."}</div>`;
-  return out.map(o=>`<div class="oc"><div class="r1"><span class="who">${esc(who(o))}</span><span class="st ${o.status}">${STL[o.status]}</span></div><div class="meta">#${esc(o.no)} · ${esc(o.staff)} · ${eur(o.total)}${o.dueAt?` · gewünscht für ${hm(o.dueAt)}`:""}</div>${contact(o)}<ul>${itemsHtml(o)}</ul>${timeline(o)}</div>`).join("");
+  return out.map(o=>`<div class="oc ${o.status==="cancelled"?"storno":""}"><div class="r1"><span class="who">${esc(who(o))}</span><span class="st ${o.status}">${STL[o.status]}</span></div><div class="kn big">👤 ${esc(o.staff)}</div><div class="meta">#${esc(o.no)} · ${eur(o.total)}${+o.tip>0?` · <b class="tipv">💰 ${eur(+o.tip)} Trinkgeld</b>`:""}${o.dueAt?` · gewünscht für ${hm(o.dueAt)}`:""}</div>${contact(o)}<ul>${itemsHtml(o)}</ul>${timeline(o)}</div>`).join("");
 }
 
 
@@ -1259,9 +1270,10 @@ function stats(list){
   const sum=a=>a.reduce((s,o)=>s+(o.total||0),0),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
   const items=new Map();valid.forEach(o=>(o.items||[]).forEach(i=>{const k=i.kind+"|"+i.n+"|"+i.name;const a=items.get(k)||{n:i.n,name:i.name,kind:i.kind,cat:i.cat,qty:0,rev:0};a.qty+=i.qty;a.rev+=i.qty*i.unit;items.set(k,a)}));
   const top=[...items.values()].sort((a,b)=>b.qty-a.qty||b.rev-a.rev);
-  const staff={};valid.forEach(o=>{const s=staff[o.staff]||(staff[o.staff]={name:o.staff,count:0,rev:0});s.count++;s.rev+=o.total||0});
+  const staff={};valid.forEach(o=>{const s=staff[o.staff]||(staff[o.staff]={name:o.staff,count:0,rev:0,tip:0});s.count++;s.rev+=o.total||0;s.tip+=o.status==="paid"?(+o.tip||0):0});
+  const tipL=paid.filter(o=>+o.tip>0),tips=tipL.reduce((s,o)=>s+(+o.tip),0);
   const hours={};valid.forEach(o=>{const h=new Date(o.createdAt).getHours();hours[h]=(hours[h]||0)+1});
-  return{all:list,valid,paid,count:valid.length,cancelled:list.length-valid.length,revenue:sum(paid),bar:sum(paid.filter(o=>o.pay==="bar")),karte:sum(paid.filter(o=>o.pay==="karte")),open:sum(valid.filter(o=>o.status!=="paid")),openCount:valid.filter(o=>o.status!=="paid").length,
+  return{all:list,valid,paid,tips,tipCount:tipL.length,count:valid.length,cancelled:list.length-valid.length,revenue:sum(paid),bar:sum(paid.filter(o=>o.pay==="bar")),karte:sum(paid.filter(o=>o.pay==="karte")),open:sum(valid.filter(o=>o.status!=="paid")),openCount:valid.filter(o=>o.status!=="paid").length,
     avgKitchen:avg(valid.filter(o=>o.needsKitchen!==false&&o.readyAt).map(o=>o.readyAt-o.createdAt)),avgServe:avg(valid.filter(o=>o.servedAt).map(o=>o.servedAt-o.createdAt)),
     maxWait:valid.filter(o=>o.servedAt).sort((a,b)=>(b.servedAt-b.createdAt)-(a.servedAt-a.createdAt))[0]||null,
     avgBill:paid.length?sum(paid)/paid.length:0,top,staff:Object.values(staff).sort((a,b)=>b.rev-a.rev),hours,
@@ -1281,6 +1293,7 @@ function renderChef(){
   $("#tiles").innerHTML=[
     ["hero","Umsatz (bezahlt)",eur(s.revenue),`💶 ${eur(s.bar)} · 💳 ${eur(s.karte)}`],
     ["","Bestellungen",s.count,s.cancelled?s.cancelled+" storniert":"Ø Rechnung "+eur(s.avgBill)],
+    ["tip","💰 Trinkgeld",eur(s.tips),s.tipCount?"bei "+s.tipCount+" Zahlung"+(s.tipCount>1?"en":""):"noch keins eingetragen"],
     ["","Ø Küchenzeit",fm(s.avgKitchen),"Bestellt → fertig"],
     ["","Ø Wartezeit Gast",fm(s.avgServe),s.maxWait?"Längste: "+dur(s.maxWait.servedAt-s.maxWait.createdAt)+" ("+who(s.maxWait)+")":"Bestellt → serviert"],
     ["","Noch offen",eur(s.open),s.openCount+" unbezahlte Bestellungen"],
@@ -1292,12 +1305,12 @@ function renderChef(){
   $("#topCats").innerHTML=cats.map(([l,f])=>{const t=s.topOf(f);return`<div class="br"><span class="nm">${l}: <b>${t?esc(t.name):"–"}</b></span><span class="v">${t?t.qty+"×":""}</span></div>`}).join("");
   const hs=Object.keys(s.hours).map(Number),h0=hs.length?Math.min(...hs):11,h1=hs.length?Math.max(...hs):22,mx=Math.max(1,...Object.values(s.hours));
   $("#hrs").innerHTML=Array.from({length:h1-h0+1},(_,i)=>h0+i).map(h=>`<div><em>${s.hours[h]||""}</em><i style="height:${Math.round((s.hours[h]||0)/mx*85)}%"></i>${h}</div>`).join("");
-  $("#staffStats").innerHTML=s.staff.length?bars(s.staff.map(x=>({label:x.name,count:x.count,rev:x.rev})),"rev",a=>a.count+" Best. · "+eur(a.rev)):`<div class="empty">Noch keine Daten</div>`;
+  $("#staffStats").innerHTML=s.staff.length?bars(s.staff.map(x=>({label:x.name,count:x.count,rev:x.rev,tip:x.tip})),"rev",a=>a.count+" Best. · "+eur(a.rev)+(a.tip?" · 💰 "+eur(a.tip):""),"stf"):`<div class="empty">Noch keine Daten</div>`;
   const done=pdfDone.has(cDay);
   $("#closeBox").innerHTML=`<h3 style="margin:0 0 6px;font-size:19px">📄 Tagesabschluss</h3><p>Erst den Tagesbericht als PDF speichern. Danach kannst du den Tag abschließen – die Bestellungen werden dann aus der Datenbank gelöscht.</p>${s.openCount?`<div class="warnbox">⚠ ${s.openCount} Bestellung(en) sind noch nicht bezahlt (${eur(s.open)}).</div>`:""}<div class="act"><button class="btn a" id="pdfBtn" ${cOrders.length?"":"disabled"}>📄 PDF herunterladen</button><button class="btn red" id="closeBtn" ${done&&cOrders.length?"":"disabled"}>${done?"🗑 Tag abschließen & löschen":"🔒 Erst PDF herunterladen"}</button></div>`;
   const paidL=s.paid.slice().sort((a,b)=>b.paidAt-a.paidAt),openL=s.valid.filter(o=>o.status!=="paid").sort((a,b)=>a.createdAt-b.createdAt);
-  $("#payList").innerHTML=paidL.length?`<div class="pl">${paidL.map(o=>`<span class="t">${hm(o.paidAt)}</span><span>${esc(who(o))} · ${o.pay==="bar"?"💶 Bar":"💳 Karte"}</span><b>${eur(o.total)}</b>`).join("")}</div>`:`<div class="empty">Noch keine Zahlungen</div>`;
-  $("#openList").innerHTML=openL.length?`<div class="pl">${openL.map(o=>`<span class="t">${hm(o.createdAt)}</span><span>${esc(who(o))} · ${esc(STL[o.status])} · ${esc(o.staff)}</span><b>${eur(o.total)}</b>`).join("")}</div>`:`<div class="empty">Alles bezahlt ✓</div>`;
+  $("#payList").innerHTML=paidL.length?`<div class="pl">${paidL.map(o=>`<span class="t">${hm(o.paidAt)}</span><span>${esc(who(o))} · ${o.pay==="bar"?"💶 Bar":"💳 Karte"} · <b class="kn">${esc(o.staff)}</b>${+o.tip>0?` · <b class="tipv">💰 ${eur(+o.tip)}</b>`:""}</span><b>${eur(o.total)}</b>`).join("")}</div>`:`<div class="empty">Noch keine Zahlungen</div>`;
+  $("#openList").innerHTML=openL.length?`<div class="pl">${openL.map(o=>`<span class="t">${hm(o.createdAt)}</span><span>${esc(who(o))} · ${esc(STL[o.status])} · <b class="kn">${esc(o.staff)}</b></span><b>${eur(o.total)}</b>`).join("")}</div>`:`<div class="empty">Alles bezahlt ✓</div>`;
   renderCList();
 }
 function renderCList(){$("#cList").innerHTML=histCards(cOrders,$("#cQ").value,cFilter);[...$("#cF").children].forEach(b=>b.classList.toggle("on",b.dataset.f===cFilter))}
@@ -1334,19 +1347,19 @@ function buildPdf(day,list){
   const head=t=>{need(40);y+=10;T(M,y+12,t,13,true);y+=20;Ln(M,y,W-M,"#1e1512");y+=10};
   newPage();
   R(0,0,W,96,"#d25e39");T(M,40,CFG.restaurant,22,true,"#ffffff");T(M,62,"Tagesbericht · "+fmtDay(day),13,false,"#ffffff");T(W-M,62,"Erstellt "+fmtDay(today()).split(", ")[1]+" "+hm(Date.now()),9,false,"#ffffff","r");y=118;
-  const tiles=[["Umsatz (bezahlt)",eur(s.revenue)],["Bar",eur(s.bar)],["Karte",eur(s.karte)],["Bestellungen",String(s.count)],["Ø Rechnung",eur(s.avgBill)],["Noch offen",eur(s.open)],["Ø Küchenzeit",s.avgKitchen==null?"–":dur(s.avgKitchen)],["Ø Wartezeit Gast",s.avgServe==null?"–":dur(s.avgServe)],["Storniert",String(s.cancelled)]];
+  const tiles=[["Umsatz (bezahlt)",eur(s.revenue)],["Bar",eur(s.bar)],["Karte",eur(s.karte)],["Bestellungen",String(s.count)],["Ø Rechnung",eur(s.avgBill)],["Noch offen",eur(s.open)],["Ø Küchenzeit",s.avgKitchen==null?"–":dur(s.avgKitchen)],["Ø Wartezeit Gast",s.avgServe==null?"–":dur(s.avgServe)],["Storniert",String(s.cancelled)],["Trinkgeld",eur(s.tips)]];
   const tw3=(W-2*M-20)/3;tiles.forEach((t,i)=>{const x=M+(i%3)*(tw3+10),yy=y+Math.floor(i/3)*52;R(x,yy,tw3,44,i===0?"#1e1512":"#f7f4f1");T(x+10,yy+16,t[0],8.5,false,i===0?"#f4ece6":"#857770");T(x+10,yy+35,t[1],14,true,i===0?"#ffffff":"#1e1512")});
-  y+=3*52+6;
+  y+=Math.ceil(tiles.length/3)*52+6;
   head("Meistbestellte Artikel");
   T(M,y,"#",8.5,true,"#857770");T(M+24,y,"Artikel",8.5,true,"#857770");T(W-M-90,y,"Menge",8.5,true,"#857770","r");T(W-M,y,"Umsatz",8.5,true,"#857770","r");y+=6;Ln(M,y,W-M);y+=13;
   s.top.slice(0,15).forEach((i,ix)=>{need(16);T(M,y,String(ix+1),10);T(M+24,y,fit((i.kind==="drink"?"[G] ":"")+i.n+" "+i.name,10,false,330),10);T(W-M-90,y,i.qty+"×",10,true,"#1e1512","r");T(W-M,y,eur(i.rev),10,false,"#1e1512","r");y+=15});
   if(!s.top.length){T(M,y,"Keine Artikel",10,false,"#857770");y+=15}
   head("Service-Team");
-  s.staff.forEach(x=>{need(16);T(M,y,x.name,10,true);T(W-M-90,y,x.count+" Bestellungen",10,false,"#1e1512","r");T(W-M,y,eur(x.rev),10,false,"#1e1512","r");y+=15});
+  s.staff.forEach(x=>{need(16);T(M,y,x.name,10,true);T(W-M-90,y,x.count+" Bestellungen"+(x.tip?" · Trinkgeld "+eur(x.tip):""),10,false,"#1e1512","r");T(W-M,y,eur(x.rev),10,false,"#1e1512","r");y+=15});
   need(110);head("Alle Bestellungen ("+list.length+")");
   list.slice().sort((a,b)=>a.createdAt-b.createdAt).forEach(o=>{
     const its=o.items||[];need(34+its.length*13);
-    R(M,y-10,W-2*M,18,o.status==="cancelled"?"#ece2db":"#f7f4f1");
+    R(M,y-10,W-2*M,18,o.status==="cancelled"?"#f6c9c9":"#f7f4f1");
     T(M+6,y+2,"#"+o.no+"  "+who(o),10,true);
     const stTxt=o.status==="paid"?"Bezahlt "+(o.pay==="karte"?"Karte":"bar"):STL[o.status];
     T(W-M-6,y+2,stTxt+"  ·  "+eur(o.total),10,true,o.status==="cancelled"?"#857770":"#1e1512","r");y+=20;
