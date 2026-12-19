@@ -30,6 +30,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12w-vor-timer` | Website Überarbeitung.pdf: Timer läuft live bei Abholung/Lieferung (seit Bestellung) bzw. als Countdown bis zur Wunschzeit, rot wenn überfällig – in Küche und bei „Aktuell“ |
 | `speicherpunkt/2026-12-12x-vor-trinkgeld-storno` | Website Überarbeitung.pdf: Trinkgeld beim Bezahlen eintragen (Chef: Kachel, Service-Team, Zahlungen, PDF), Stornos beim Chef komplett rot, Kellner-Name beim Chef groß und fett |
 | `speicherpunkt/2026-12-12y-vor-trinkgeld-fussleiste` | Trinkgeld-Feld fest in der Fußleiste über „Bar/Karte bezahlt“ – auch bei langen Rechnungen ohne Scrollen sichtbar |
+| `speicherpunkt/2026-12-19z-vor-pin-sicherheit` | Sicherheit: PINs raus aus config.js, Prüfung nur noch in Supabase (bcrypt, Sperre nach 5 Fehlversuchen) bzw. auf dem Laptop-Server (scrypt), Tag abschließen nur mit Chef-PIN (serverseitig), Chef-Reiter „🔒 PINs“ zum Ändern, Warnung bei alten PINs; PDF zeigt „!! ALLERGIE“ statt „?“; Meldungen verschwinden beim Abmelden |
 
 ## Zurück auf einen Speicherpunkt
 
