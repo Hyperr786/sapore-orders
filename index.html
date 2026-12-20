@@ -1421,7 +1421,7 @@ $("#closeBox").addEventListener("click",e=>{
 const mctx=document.createElement("canvas").getContext("2d");const mcache=new Map();
 function tw(s,size,bold){const k=(bold?"b":"r")+s;let w=mcache.get(k);if(w==null){mctx.font=(bold?"bold ":"")+"100px Helvetica, Arial, 'Liberation Sans', sans-serif";w=mctx.measureText(s).width/100;mcache.set(k,w)}return w*size}
 const WIN={"€":128,"‚":130,"„":132,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"™":153};
-const PDFSYM={"⚠":"!!","✕":"x","⚑":"*","→":"->","✓":"OK","€":"€","–":"–","…":"..."};
+const PDFSYM={"⚠":"","✕":"x","⚑":"*","→":"->","✓":"OK","€":"€","–":"–","…":"..."};
 function pdfText(s){let o="";for(const ch of String(s)){if(PDFSYM[ch]!==undefined){o+=PDFSYM[ch];continue}const c=ch.codePointAt(0);if(c>255&&WIN[ch]===undefined)continue;o+=ch}return o.replace(/\s{2,}/g," ").replace(/^ +| +$/g,"")}
 function pstr(s){s=pdfText(s);let out="";for(const ch of String(s)){let c=WIN[ch]??ch.charCodeAt(0);if(c>255||(c>126&&c<160&&!WIN[ch]))c=63;const x=String.fromCharCode(c);out+=x==="("||x===")"||x==="\\"?"\\"+x:x}return out}
 function buildPdf(day,list){

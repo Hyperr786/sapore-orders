@@ -32,6 +32,7 @@ Vor jeder größeren Änderung wird ein **Speicherpunkt** als eigener Branch ang
 | `speicherpunkt/2026-12-12y-vor-trinkgeld-fussleiste` | Trinkgeld-Feld fest in der Fußleiste über „Bar/Karte bezahlt“ – auch bei langen Rechnungen ohne Scrollen sichtbar |
 | `speicherpunkt/2026-12-19z-vor-pin-sicherheit` | Sicherheit: PINs raus aus config.js, Prüfung nur noch in Supabase (bcrypt, Sperre nach 5 Fehlversuchen) bzw. auf dem Laptop-Server (scrypt), Tag abschließen nur mit Chef-PIN (serverseitig), Chef-Reiter „🔒 PINs“ zum Ändern, Warnung bei alten PINs; PDF zeigt „!! ALLERGIE“ statt „?“; Meldungen verschwinden beim Abmelden |
 | `speicherpunkt/2026-12-20aa-vor-pin-verwaltung` | PIN-Verwaltung: bisherige PINs bleiben gültig (keine Warnung), Chef sieht unter „🔒 PINs“ die aktuelle PIN jedes Benutzers und kann sie ändern, jeder Benutzer kann seine PIN selbst ändern („🔑 Eigene PIN ändern“ auf dem Anmeldebildschirm) |
+| `speicherpunkt/2026-12-20ab-vor-pdf-allergie-zeichen` | PDF-Tagesbericht: kein Zeichen mehr vor ALLERGIE (weder „?“ noch „!!“), nur „ALLERGIE: …“ |
 
 ## Zurück auf einen Speicherpunkt
 
