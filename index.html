@@ -103,6 +103,7 @@ input,textarea{font:inherit;color:inherit}
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
   <div class="hint" id="hint">4-stellige PIN eingeben</div>
+  <button class="ownpin" id="ownPinBtn" type="button">🔑 Eigene PIN ändern</button>
 </section>
 
 <!-- WAITER -->
@@ -485,8 +486,11 @@ ul.help{margin:6px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;l
 .tlr .x{border:0;background:none;font-size:18px;color:var(--red)}
 .addr{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;margin-top:10px}
 .addr select,.addr input{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--card);width:100%}
-.pinrow{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pinrow .pl{font-weight:800;font-size:16px}.pinin{letter-spacing:6px;font-size:20px!important;text-align:center}
+.pinrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pinrow .pl{font-weight:800;font-size:16px}.pinin{letter-spacing:6px;font-size:20px!important;text-align:center}
 #pinWarn{margin-bottom:14px}
+.ownpin{display:block;margin:10px auto 0;border:0;background:none;color:var(--blue);font-weight:700;font-size:15px;padding:10px 14px}
+.pinhead{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px;gap:10px;font-size:12.5px;font-weight:800;color:var(--mute);text-transform:uppercase;padding:0 0 6px;border-bottom:1px solid var(--line)}
+.pcur{font-size:20px;font-weight:900;letter-spacing:4px;font-variant-numeric:tabular-nums;text-align:center}
 .pinin::placeholder{letter-spacing:0;font-size:15px}.pinrow .pl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pinrow .tag{flex:none}
 .pinrow input.inp{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);width:100%}
 .btn.dangerarm{background:var(--red);border-color:var(--red);color:#fff}
@@ -677,7 +681,9 @@ const SUPA={name:"supabase",t:null,
   async checkPin(r,n,p){const {data,error}=await sb.rpc("check_pin",{p_role:r,p_name:n,p_pin:p});if(error)throw error;return data===true},
   async closeDay(d,p){const {data,error}=await sb.rpc("close_day",{p_day:d,p_chef_pin:p});if(error)throw error;if(data===-1)throw new Error("CHEF_PIN_FALSCH");await this.refresh()},
   async pinsStatus(){const {data,error}=await sb.rpc("pins_status");if(error)throw error;return data||[]},
-  async setPin(cp,r,n,np){const {data,error}=await sb.rpc("set_pin",{p_chef_pin:cp,p_role:r,p_name:n,p_new_pin:np});if(error)throw error;if(data!==true)throw new Error("CHEF_PIN_FALSCH")}};
+  async setPin(cp,r,n,np){const {data,error}=await sb.rpc("set_pin",{p_chef_pin:cp,p_role:r,p_name:n,p_new_pin:np});if(error)throw error;if(data!==true)throw new Error("CHEF_PIN_FALSCH")},
+  async listPins(cp){const {data,error}=await sb.rpc("list_pins",{p_chef_pin:cp});if(error)throw error;if(!data||!data.length)throw new Error("CHEF_PIN_FALSCH");return data},
+  async changeOwnPin(r,n,op,np){const {data,error}=await sb.rpc("change_own_pin",{p_role:r,p_name:n,p_old_pin:op,p_new_pin:np});if(error)throw error;if(data!==true)throw new Error("ALTE_PIN_FALSCH")}};
 function CDB(db){const col=db.collection("orders");return{name:"claude",
   async start(){const t=setTimeout(()=>conn("Verbindung dauert … Daten evtl. nicht aktuell"),10000);
     col.where("day","==",today()).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);conn("")}applyOrders(s.docs.map(d=>Object.assign({},d.data(),{id:d.id})))},()=>{clearTimeout(t);conn("Synchronisierung gestoppt – Seite neu öffnen")})},
@@ -699,7 +705,9 @@ const SRV={name:"server",t:null,es:null,
   async checkPin(r,n,p){const j=await this.api("/api/login",{method:"POST",body:JSON.stringify({role:r,name:n,pin:p})});return j.ok===true},
   async closeDay(d,p){await this.api("/api/days/"+d,{method:"DELETE",headers:{"x-chef-pin":p}});await this.refresh()},
   async pinsStatus(){return (await this.api("/api/pins")).rows||[]},
-  async setPin(cp,r,n,np){await this.api("/api/pins",{method:"POST",body:JSON.stringify({chefPin:cp,role:r,name:n,pin:np})})}};
+  async setPin(cp,r,n,np){await this.api("/api/pins",{method:"POST",body:JSON.stringify({chefPin:cp,role:r,name:n,pin:np})})},
+  async listPins(cp){return (await this.api("/api/pins/list",{method:"POST",body:JSON.stringify({chefPin:cp})})).rows||[]},
+  async changeOwnPin(r,n,op,np){await this.api("/api/pins/own",{method:"POST",body:JSON.stringify({role:r,name:n,oldPin:op,pin:np})})}};
 let B=LOCAL;
 async function save(fn,okMsg){try{await fn();if(okMsg)toast(okMsg,"ok");return true}catch(e){toast("Speichern fehlgeschlagen – Internet prüfen","bad");return false}}
 async function initStore(){
@@ -802,7 +810,7 @@ function custFields(type,src){const d={type,name:(src.name||"").trim(),tel:(src.
   return d}
 
 /* ================= Navigation & login ================= */
-let me=null,role="waiter",sel=STAFF[0]?.name||"",pin="",pinBusy=false;
+let me=null,role="waiter",sel=STAFF[0]?.name||"",pin="",pinBusy=false,chefPinMem="";
 function show(id){["setup","login","waiter","kitchen","chef"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
 function setRole(r){role=r;pin="";renderStaff();renderDots();hint()}
 function hint(bad){const h=$("#hint");h.className="hint"+(bad?" bad":"");h.textContent=bad?"Falsche PIN – bitte erneut versuchen":role==="kitchen"?"Küche: PIN eingeben":role==="chef"?"Chef: PIN eingeben":"Hallo "+sel+", PIN eingeben"}
@@ -812,17 +820,34 @@ function renderStaff(){
 }
 function renderDots(bad){const d=$("#dots");d.className="dots"+(bad?" bad":"");d.innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?"f":""}"></i>`).join("")}
 $("#pad").innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join("")+`<button class="clr" data-k="c">CLR</button><button data-k="0">0</button><button class="go" data-k="g" aria-label="Anmelden">→</button>`;
+/* Eigene PIN ändern (Login-Bildschirm): alte PIN + neue PIN zweimal */
+$("#ownPinBtn").addEventListener("click",()=>{
+  const who=role==="waiter"?sel:role==="kitchen"?"Küche":"Chef";
+  if(!B||!B.changeOwnPin){toast("Im Demo-Modus können PINs nicht geändert werden","bad");return}
+  const f=(id,l,ph)=>`<div class="fld"><label for="${id}">${l}</label><input class="inp pinin" id="${id}" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${ph}"></div>`;
+  openSheet("🔑 PIN ändern · "+who,`<p class="desc">Neue PIN für <b>${esc(who)}</b>. Zuerst die bisherige PIN eingeben.</p>${f("opOld","Bisherige PIN","••••")}${f("opNew","Neue PIN (4 Ziffern)","••••")}${f("opNew2","Neue PIN wiederholen","••••")}`,
+    `<button class="btn" data-act="close">Abbrechen</button><button class="primary" id="opSave">PIN ändern</button>`);
+  $("#opOld").focus();
+  $("#opSave").onclick=async()=>{const o=$("#opOld").value.trim(),n=$("#opNew").value.trim(),n2=$("#opNew2").value.trim();
+    if(!/^\d{4}$/.test(o)){toast("Bitte die bisherige 4-stellige PIN eingeben","bad");return}
+    if(!/^\d{4}$/.test(n)){toast("Die neue PIN muss genau 4 Ziffern haben","bad");return}
+    if(n!==n2){toast("Die neue PIN stimmt nicht überein","bad");$("#opNew2").value="";return}
+    if(n===o){toast("Die neue PIN ist gleich der alten","bad");return}
+    $("#opSave").disabled=true;
+    try{await B.changeOwnPin(role,role==="waiter"?sel:"",o,n);closeSheet();toast("PIN für "+who+" geändert ✓","ok")}
+    catch(e){$("#opSave").disabled=false;$("#opOld").value="";toast(pinErr(e),"bad")}}});
 /* PIN-Prüfung über das Backend (Supabase-Funktion bzw. Laptop-Server); Demo-Modus prüft lokal */
 async function checkPin(r,name,p){
   if(B&&B.checkPin)return B.checkPin(r,r==="waiter"?name:"",p);
   return r==="waiter"?STAFF.find(s=>s.name===name)?.demo===p:DEMO_PIN[r]===p}
-const pinErr=e=>/ZU_VIELE|zu viele|429/i.test(String(e&&(e.message||e.error)||e))?"Zu viele Fehlversuche – bitte 5 Minuten warten":/CHEF_PIN/.test(String(e&&(e.message||e.error)||e))?"Chef-PIN falsch":"Keine Verbindung – PIN konnte nicht geprüft werden";
+const pinErr=e=>{const m=String(e&&(e.message||e.error)||e);return /ZU_VIELE|zu viele|429/i.test(m)?"Zu viele Fehlversuche – bitte 5 Minuten warten":/CHEF_PIN/.test(m)?"Chef-PIN falsch":/ALTE_PIN/.test(m)?"Alte PIN falsch":/PIN_FORMAT/.test(m)?"Die PIN muss genau 4 Ziffern haben":"Keine Verbindung – PIN konnte nicht geprüft werden"};
 async function tryLogin(){if(pinBusy)return;pinBusy=true;const p=pin,r=role,n=sel;
   $("#hint").className="hint";$("#hint").textContent="PIN wird geprüft …";
   let ok=false,err=null;try{ok=await checkPin(r,n,p)}catch(e){err=e}
   pinBusy=false;pin="";
   if(err){renderDots(true);$("#hint").className="hint bad";$("#hint").textContent=pinErr(err);return}
   if(!ok){renderDots(true);hint(true);return}renderDots();
+  if(r==="chef")chefPinMem=p; /* nur im Arbeitsspeicher, für die PIN-Übersicht – wird nie gespeichert */
   me=r==="waiter"?{role:r,name:n}:{role:r};ls.set("sess",me);enter();
 }
 function enter(){if(me.role==="kitchen")openKitchen();else if(me.role==="chef")openChef();else openWaiter()}
@@ -832,7 +857,7 @@ $("#pad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("#staffList").addEventListener("click",e=>{const r=e.target.closest("[data-r]");if(r){setRole(r.dataset.r);return}const b=e.target.closest("[data-s]");if(!b)return;sel=b.dataset.s;setRole("waiter")});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;
   if(a.dataset.act==="close")closeSheet();
-  if(a.dataset.act==="logout"){stopWake();me=null;cur=null;ls.set("sess",null);closeSheet();clearToasts();setRole("waiter");show("login")}});
+  if(a.dataset.act==="logout"){stopWake();chefPinMem="";me=null;cur=null;ls.set("sess",null);closeSheet();clearToasts();setRole("waiter");show("login")}});
 
 /* ================= Bottom sheet ================= */
 function openSheet(title,body,foot){$("#shB").onclick=null;$("#shF").onclick=null;$("#shT").textContent=title;$("#shB").innerHTML=body;$("#shF").innerHTML=foot||"";$("#shF").classList.toggle("hide",!foot);$("#shB").scrollTop=0;$("#ov").classList.add("on");$("#sheet").classList.add("on");sheetKind=""}
@@ -1182,7 +1207,7 @@ function tplEdit(t){
 /* ================= Chef: Stammkunden & Karte ================= */
 let cTab="day",ccF="all",cmF="food";
 function setCTab(t){cTab=t;[...$("#cTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.ct===t));["Day","Cust","Menu","Pins"].forEach(k=>$("#ct"+k).classList.toggle("hide",("ct"+k).toLowerCase()!=="ct"+t));
-  if(t==="cust")renderChefCust();if(t==="menu")renderChefMenu();if(t==="pins")renderPins();window.scrollTo(0,0)}
+  if(t==="cust")renderChefCust();if(t==="menu")renderChefMenu();if(t==="pins"){pinList=null;renderPins()}window.scrollTo(0,0)}
 $("#cTabs").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(b)setCTab(b.dataset.ct)});
 function renderChefCust(){if(!me||me.role!=="chef")return;
   const q=($("#ccQ").value||"").trim().toLowerCase(),qd=q.replace(/\s/g,""),now=Date.now();
@@ -1202,35 +1227,32 @@ $("#ccList").addEventListener("click",async e=>{const s=e.target.closest("[data-
   if(s){const t=custById(s.dataset.cs);if(!t)return;s.disabled=true;await save(()=>adPut(t.id,"customer",Object.assign(tplData(t),{shared:!t.shared,updatedAt:Date.now(),updatedBy:"Chef"})),t.shared?"Nur noch für "+(t.owner==="chef"?"den Chef":t.owner)+" sichtbar":"👥 Für alle Kellner freigegeben")}
   if(ed){const t=custById(ed.dataset.ce);if(t)tplEdit(t)}
   if(d){const t=custById(d.dataset.cd);if(t)delTpl(t)}});
-/* PINs (nur mit aktueller Chef-PIN änderbar; Prüfung im Backend) */
-let pinRows=[];
-async function loadPinStatus(){if(!B||!B.pinsStatus){pinRows=[];$("#pinWarn").classList.add("hide");return}
-  try{pinRows=await B.pinsStatus()}catch(e){pinRows=[];$("#pinWarn").className="warnbox";$("#pinWarn").innerHTML="🔒 PIN-Schutz ist in der Datenbank noch nicht eingerichtet (update-pin-sicherheit.sql).";return}
-  const old=pinRows.filter(r=>!r.changed);
-  $("#pinWarn").className=old.length?"warnbox":"warnbox hide";
-  $("#pinWarn").innerHTML=old.length?`⚠ <b>${old.length} PIN${old.length>1?"s sind":" ist"} noch die alte, öffentlich bekannte PIN.</b> Bitte unter <a href="#" data-gopins>🔒 PINs</a> neue PINs vergeben.`:"";
-  if(cTab==="pins")renderPins()}
-$("#pinWarn").addEventListener("click",e=>{if(e.target.closest("[data-gopins]")){e.preventDefault();setCTab("pins")}});
-function renderPins(){const el=$("#pinPanel");if(!el)return;
-  if(!B||!B.setPin){el.innerHTML=`<p class="legend">Im Demo-Modus gibt es keine echten PINs. Mit Datenbank (online) oder Laptop-Server (offline) werden PINs hier geändert.</p>`;return}
-  const st=(r,n)=>{const x=pinRows.find(p=>p.role===r&&(p.name||"")===(n||""));return x?(x.changed?`<span class="tag g">geändert</span>`:`<span class="tag w">alte PIN</span>`):""};
+/* PINs: Chef sieht die aktuelle PIN jedes Benutzers und kann sie ändern (Prüfung im Backend) */
+let pinList=null;
+async function loadPinStatus(){$("#pinWarn").className="warnbox hide";pinList=null;if(cTab==="pins")renderPins()}
+async function fetchPins(cp){pinList=await B.listPins(cp);chefPinMem=cp}
+async function renderPins(){const el=$("#pinPanel");if(!el)return;
+  if(!B||!B.listPins){el.innerHTML=`<p class="legend">Im Demo-Modus gibt es keine echten PINs. Mit Datenbank (online) oder Laptop-Server (offline) werden PINs hier angezeigt und geändert.</p>`;return}
+  if(!pinList&&chefPinMem){el.innerHTML=`<p class="legend">PINs werden geladen …</p>`;try{await fetchPins(chefPinMem)}catch(e){chefPinMem="";pinList=null}}
+  if(!pinList){el.innerHTML=`<div class="fld"><label for="pcOld">Chef-PIN eingeben, um die PINs anzuzeigen</label><input class="inp pinin" id="pcOld" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div><button class="btn primary" id="pcShow" style="background:var(--acc);border-color:var(--acc);color:#fff">PINs anzeigen</button>`;return}
+  const cur=(r,n)=>(pinList.find(p=>p.role===r&&(p.name||"")===(n||""))||{}).pin||"–";
   const rows=STAFF.map(x=>["waiter",x.name,"👤 "+x.name]).concat([["kitchen","","👨‍🍳 Küche"],["chef","","📊 Chef"]]);
-  el.innerHTML=`<div class="fld"><label for="pcOld">Aktuelle Chef-PIN (zur Bestätigung)</label><input class="inp pinin" id="pcOld" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div>
-    ${rows.map(([r,n,l])=>`<div class="pinrow"><span class="pl">${esc(l)} ${st(r,n)}</span><input class="inp pinin" data-pr="${r}" data-pn="${esc(n)}" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="neue PIN"></div>`).join("")}
-    <p class="legend">Nur die Felder ausfüllen, die geändert werden sollen. Jede PIN hat 4 Ziffern. Neue PINs nicht aufschreiben, wo Gäste sie sehen.</p>
+  el.innerHTML=`<div class="pinhead"><span>Benutzer</span><span>Aktuelle PIN</span><span>Neue PIN</span></div>
+    ${rows.map(([r,n,l])=>`<div class="pinrow"><span class="pl">${esc(l)}</span><span class="pcur">${esc(cur(r,n))}</span><input class="inp pinin" data-pr="${r}" data-pn="${esc(n)}" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="neu"></div>`).join("")}
+    <p class="legend">Nur die Felder ausfüllen, die geändert werden sollen (4 Ziffern). Jeder kann seine PIN auch selbst ändern: Anmeldebildschirm → Namen antippen → „🔑 Eigene PIN ändern“.</p>
     <button class="btn primary" id="pcSave" style="background:var(--acc);border-color:var(--acc);color:#fff">PINs speichern</button>`}
-$("#pinPanel").addEventListener("click",async e=>{if(!e.target.closest("#pcSave"))return;
-  const old=$("#pcOld").value.trim(),inp=[...$("#pinPanel").querySelectorAll("[data-pr]")].filter(i=>i.value.trim());
-  if(!/^\d{4}$/.test(old)){toast("Bitte die aktuelle Chef-PIN eingeben","bad");return}
+$("#pinPanel").addEventListener("click",async e=>{
+  if(e.target.closest("#pcShow")){const p=$("#pcOld").value.trim();if(!/^\d{4}$/.test(p)){toast("Bitte die 4-stellige Chef-PIN eingeben","bad");return}
+    try{await fetchPins(p);renderPins()}catch(err){$("#pcOld").value="";toast(pinErr(err),"bad")}return}
+  if(!e.target.closest("#pcSave"))return;
+  const inp=[...$("#pinPanel").querySelectorAll("[data-pr]")].filter(i=>i.value.trim());
   if(!inp.length){toast("Bitte mindestens eine neue PIN eintragen","bad");return}
   if(inp.some(i=>!/^\d{4}$/.test(i.value.trim()))){toast("Jede PIN muss genau 4 Ziffern haben","bad");return}
-  const vals=inp.map(i=>i.value.trim());if(new Set(vals).size!==vals.length){toast("Bitte jede neue PIN nur einmal vergeben","bad");return}
-  const btn=$("#pcSave");btn.disabled=true;let chefNew=null,done=0;
-  /* Chef-PIN zuletzt ändern, damit die alte bis dahin gilt */
-  inp.sort((a,b)=>(a.dataset.pr==="chef")-(b.dataset.pr==="chef"));
-  try{for(const i of inp){await B.setPin(old,i.dataset.pr,i.dataset.pn,i.value.trim());done++;if(i.dataset.pr==="chef")chefNew=true}
+  const btn=$("#pcSave");btn.disabled=true;let done=0;
+  inp.sort((a,b)=>(a.dataset.pr==="chef")-(b.dataset.pr==="chef")); /* Chef-PIN zuletzt */
+  try{for(const i of inp){const np=i.value.trim();await B.setPin(chefPinMem,i.dataset.pr,i.dataset.pn,np);done++;if(i.dataset.pr==="chef")chefPinMem=np}
     toast(done+" PIN"+(done>1?"s":"")+" geändert ✓","ok")}catch(err){toast(done?done+" geändert, dann Fehler: "+pinErr(err):pinErr(err),"bad")}
-  btn.disabled=false;await loadPinStatus();renderPins()});
+  btn.disabled=false;try{await fetchPins(chefPinMem)}catch(_){pinList=null}renderPins()});
 /* Karte */
 const catName=i=>(MN.foodCats.concat(MN.drinkCats).find(c=>c[0]===i.c)||[,""])[1];
 function renderMenuOpts(){const el=$("#cmOpts");if(!el)return;const dels=ITEMS.filter(i=>i.orig.del);
